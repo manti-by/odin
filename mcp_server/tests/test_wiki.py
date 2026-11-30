@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from mcp_server.tools.wiki import call_tool as wiki_call_tool
 from mcp_server.tools.wiki import (
+    PageOutsideWikiError,
     extract_snippets,
     load_pages,
     metadata_text,
@@ -13,6 +13,7 @@ from mcp_server.tools.wiki import (
     search_pages,
     summarize_meta,
 )
+from mcp_server.tools.wiki import call_tool as wiki_call_tool
 
 
 class TestParsePageFile:
@@ -69,9 +70,10 @@ class TestResolvePage:
         (pages_root / "page.md").write_text("body", encoding="utf-8")
         assert resolve_page(pages_root, "pages/page.md") is not None
 
-    @pytest.mark.parametrize("name", ["../secret.md", "../../etc/passwd", "sub/../../escape.md"])
+    @pytest.mark.parametrize("name", ["../secret.md", "../../etc/passwd", "sub/../../escape.md", "/etc/passwd"])
     def test_resolve_page__rejects_traversal(self, pages_root, name):
-        assert resolve_page(pages_root, name) is None
+        with pytest.raises(PageOutsideWikiError):
+            resolve_page(pages_root, name)
 
     def test_resolve_page__works_when_the_root_is_not_pre_resolved(self, tmp_path, monkeypatch):
         """A relative or symlinked root must still resolve its own pages."""
@@ -200,7 +202,12 @@ class TestCallTool:
     async def test_call_tool__get_page_rejects_traversal(self, pages_root):
         result = await wiki_call_tool("wiki_get_page", {"name": "../../../etc/passwd"})
         assert result.is_error is True
-        assert "outside wiki directory" in result.content[0].text
+        assert result.content[0].text == "Error: path outside wiki directory: ../../../etc/passwd"
+
+    async def test_call_tool__get_page_reports_a_missing_page(self, pages_root):
+        result = await wiki_call_tool("wiki_get_page", {"name": "README.md"})
+        assert result.is_error is True
+        assert result.content[0].text == "Error: page not found: README.md"
 
     @pytest.mark.parametrize("arguments", [{}, {"query": ""}])
     async def test_call_tool__search_requires_a_query(self, pages_root, arguments):

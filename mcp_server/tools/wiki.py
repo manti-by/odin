@@ -117,6 +117,14 @@ def load_pages(pages_root: Path) -> tuple[dict[str, Any], ...]:
     return PAGES.get(pages_root).items
 
 
+class PageOutsideWikiError(ValueError):
+    """A page name resolved outside the wiki pages root.
+
+    Separate from a missing page: the caller has to fix the name, not search
+    for a page it guessed wrong.
+    """
+
+
 def resolve_page(pages_root: Path, name: str) -> Path | None:
     """Resolve a page name to a file path confined to the pages directory.
 
@@ -130,6 +138,9 @@ def resolve_page(pages_root: Path, name: str) -> Path | None:
     Returns:
         Path | None: The resolved file path if the page exists, otherwise
             None.
+
+    Raises:
+        PageOutsideWikiError: The name resolves outside ``pages_root``.
     """
     slug = name.strip().removeprefix("pages/")
     if not slug.endswith(".md"):
@@ -139,8 +150,8 @@ def resolve_page(pages_root: Path, name: str) -> Path | None:
 
     try:
         target.relative_to(root)
-    except ValueError:
-        return None
+    except ValueError as error:
+        raise PageOutsideWikiError(name) from error
     return target if target.is_file() else None
 
 
@@ -407,13 +418,24 @@ async def call_tool(name: str, arguments: dict | None) -> ToolResult:
                     content=[TextContent(type="text", text="Error: name is required")],
                     is_error=True,
                 )
-            resolved = resolve_page(pages_root=PAGES_ROOT, name=page_name)
+            try:
+                resolved = resolve_page(pages_root=PAGES_ROOT, name=page_name)
+            except PageOutsideWikiError:
+                return ToolResult(
+                    content=[
+                        TextContent(
+                            type="text",
+                            text=f"Error: path outside wiki directory: {page_name}",
+                        )
+                    ],
+                    is_error=True,
+                )
             if resolved is None:
                 return ToolResult(
                     content=[
                         TextContent(
                             type="text",
-                            text=f"Error: page not found or path outside wiki directory: {page_name}",
+                            text=f"Error: page not found: {page_name}",
                         )
                     ],
                     is_error=True,
