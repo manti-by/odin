@@ -1,8 +1,24 @@
 ---
+title: Wiki page template
+generated: {by: demetra, at: '2026-12-02T00:00:00Z'}
+description: This is an uncompleted stable wiki template that defines metadata and section conventions for debug, investigation, code-review, and implementation records, with no session findings or outcome.
+type: Template
+status: stable
+tags: [wiki, template]
+---
+
+To create a page, copy the fenced `yaml` block below into `pages/YYYY-MM-DD-<topic>.md`, delete the
+opening and closing fence lines, replace every placeholder, and then copy the body sections. Do not
+copy this file's own frontmatter: it identifies the template (`type: Template`), not a concept page,
+and a concept page keeps one of the `debug` / `investigation` / `code-review` / `implementation` types.
+
+```yaml
+---
 title:              # Human-readable page title (should match the H1 below)
-date: YYYY-MM-DD    # Session date — `date +%F`
+generated: { by: demetra, at: YYYY-MM-DDT00:00:00Z }  # Last meaningful change
+description:        # One-sentence summary regenerated from the page contents
 type:               # debug | investigation | code-review | implementation
-status:             # resolved | open | in-progress | reference
+status:             # draft | stable | deprecated
 session_id:         # agent session id (OpenCode / Claude Code)
 services: []        # e.g. [main, auth, cache, etc]
 branch:             # feature/epic branch this relates to, or - if none
@@ -10,6 +26,7 @@ tickets: []         # e.g. [MNT-123], or []
 tags: []            # free-form topic tags, e.g. [telemetry, agents]
 related: []         # filenames of related wiki pages, e.g. [2026-07-09-multi-agent-plan-step.md]
 ---
+```
 
 # <Title>
 
@@ -25,7 +42,7 @@ outcome / net effect. Lead with the conclusion, not the chronology.>
   Conventions for every body:
     • Anchor claims to code: put `**File:** path/to/file.py:123` above the relevant snippet.
     • Prefer short, real code snippets and file:line refs over prose.
-    • Cross-link sibling pages with [[filename-without-.md]] and add them to `related` above.
+    • Cross-link sibling pages with `[Title](/pages/filename.md)` and add their filenames to `related` above.
     • Document root causes and *why*, not just symptoms. Include what was ruled out.
 
   ── type: debug ──────────────────────────────────────────
@@ -64,5 +81,5 @@ outcome / net effect. Lead with the conclusion, not the chronology.>
 
 ## References
 
-- Related: [[<related-page-filename-without-.md>]]
+- Related: [<related page title>](/pages/<related-page-filename>.md)
 - External: <Linear / Notion / URL - or omit this line>

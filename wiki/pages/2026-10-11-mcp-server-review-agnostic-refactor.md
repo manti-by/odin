@@ -1,8 +1,9 @@
 ---
-title: 'MCP server review and project-agnostic refactor'
-date: '2026-10-11'
+title: MCP server review and project-agnostic refactor
+generated: {by: demetra, at: '2026-11-26T00:00:00Z'}
+description: 'This page documents the review and project-agnostic refactor of Odin''s MCP server, fixing critical path, docstring search, caching, validation, security, and log-handling bugs alongside wiki and AGENTS.md updates, resulting in all eight PR #41 review threads being resolved with 621 tests and all quality checks passing.'
 type: code-review
-status: resolved
+status: stable
 session_id: ses_ed37da56fffeLy1sBdZaanKdjG
 services: [mcp-server, tools]
 branch: master
@@ -368,5 +369,5 @@ commit, no push; the orchestrator handles that.
 
 ## References
 
-- Related: [[2026-09-23-relay-mode-compute-on-read]]
-- Related: [[2026-11-26-mnt-254-mcp-network-server]] — MNT-254 later moved this server onto the LAN as a systemd service with Streamable HTTP (2026-11-26)
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
+- Related: [MNT-254: Spin up MCP server in a local network](/pages/2026-11-26-mnt-254-mcp-network-server.md) — MNT-254 later moved this server onto the LAN as a systemd service with Streamable HTTP (2026-11-26)

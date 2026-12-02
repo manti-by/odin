@@ -1,3 +1,12 @@
+---
+title: odin Wiki
+generated: {by: demetra, at: '2026-12-02T00:00:00Z'}
+description: The page describes Odin’s wiki as a persistent, session-based knowledge base and establishes stable conventions for page layout, naming, OKF v0.2 frontmatter, and cross-linking, including specific legacy exceptions.
+type: Reference
+status: stable
+tags: [wiki, conventions]
+---
+
 # odin Wiki
 
 A persistent, compounding knowledge base for this project. Each page captures **one session** -
@@ -11,7 +20,8 @@ keeping the index current). Pages are plain Markdown so they stay human-readable
 ## Layout
 
 - `README.md` - This file - conventions (the "schema").
-- `TEMPLATE.md` - The one unified page template. Copy it to start a page.
+- `TEMPLATE.md` - The one unified page template. Copy its fenced frontmatter block (not the file's
+  own frontmatter) into a new page and fill in the placeholders.
 - `INDEX.md` - Catalog of every page with a one-line summary. Kept current on each new page.
 - `QUESTIONS.md` - Open questions from the Consistency Agent about wiki discrepancies, awaiting a human answer.
 - `.sessions.json` - Maps session IDs to the wiki page each agent session produced.
@@ -38,18 +48,27 @@ Every page declares a `type` in its frontmatter. The template lists the recommen
 
 ## Frontmatter
 
-Every page starts with YAML frontmatter (see `TEMPLATE.md`). This is what makes the wiki
-machine-queryable — you can grep for a ticket, a service, or a tag across all pages.
+Every page is an OKF v0.2 concept with YAML frontmatter (see `TEMPLATE.md`). This is what makes
+the wiki machine-queryable — you can grep for a ticket, a service, or a tag across all pages.
 
-- `title`, `date`, `type`, `status`, `session_id` - always set.
+- `title`, `generated`, `description`, `type`, `status`, `session_id` - always set.
+- `generated` - `{ by: demetra, at: <ISO 8601 UTC> }`, the page's last meaningful change.
+- `description` - one sentence generated from the page contents.
+- `status` - one of `draft`, `stable`, `deprecated`.
 - `services`, `branch`, `tickets`, `tags` - set what applies; leave empty (`[]` / `-`) otherwise.
-- `related` - filenames of pages this one links to. Keep it in sync with the `[[...]]` links in the body.
+- `related` - filenames of pages this one links to. Keep it in sync with the markdown links in the body.
 
 ## Cross-linking
 
-Link related pages inline with `[[filename-without-.md]]` (e.g. `[[2026-07-09-otel-ssl-cert-debug]]`)
-and mirror them in the `related:` frontmatter list. Note that the body link omits the extension while
-`related:` keeps it - that difference is intentional, not a broken link.
+Link related pages inline with `[Title](/pages/filename.md)` (e.g.
+`[OTel SSL cert debug](/pages/2026-07-09-otel-ssl-cert-debug.md)`) and mirror the filename in the
+`related:` frontmatter list. The body link is bundle-relative and carries the target page title;
+`related:` keeps the bare `.md` filename.
+
+`/pages/...` is relative to the bundle root (`wiki/pages/`), not to the repository root, so GitHub's
+repository view does not resolve these inline links. That is deliberate: the wiki tooling treats the
+link as bundle-relative. Browse the wiki through `INDEX.md` on GitHub - its entries use
+repository-relative `pages/...` links.
 
 Cross-links are what turn a folder of notes into a knowledge graph - always link back to prior pages
 on the same subsystem.

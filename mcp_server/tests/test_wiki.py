@@ -105,9 +105,16 @@ class TestMetadata:
     def test_metadata_text__ignores_unknown_and_empty_fields(self):
         assert metadata_text({"title": "ignored", "tickets": [], "areas": None}) == ""
 
-    def test_summarize_meta__always_leads_with_type_date_status(self):
+    def test_summarize_meta__always_leads_with_type_generated_status(self):
         summary = summarize_meta({})
-        assert summary.startswith("type: -, date: -, status: -")
+        assert summary.startswith("type: -, generated: -, status: -")
+
+    def test_summarize_meta__renders_generated_at(self):
+        summary = summarize_meta({"generated": {"by": "demetra", "at": "2026-11-26T00:00:00Z"}})
+        assert "generated: 2026-11-26T00:00:00Z" in summary
+
+    def test_summarize_meta__tolerates_non_mapping_generated(self):
+        assert "generated: -" in summarize_meta({"generated": "2026-11-26"})
 
     def test_summarize_meta__joins_list_fields(self):
         assert "tags: a, b" in summarize_meta({"tags": ["a", "b"]})

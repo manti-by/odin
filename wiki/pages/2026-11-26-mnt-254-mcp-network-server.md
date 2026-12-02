@@ -1,7 +1,7 @@
 ---
 title: 'MNT-254: Spin up MCP server in a local network'
 generated: {by: demetra, at: '2026-11-27T00:00:00Z'}
-description: The MCP server now supports network transport via uvicorn on port 7750 with bearer token authentication, systemd service configuration, nginx TLS termination, and enhanced database security, passing all 894 tests.
+description: MNT-254 implemented bearer-authenticated Streamable HTTP network transport on port 7750 for the MCP server alongside systemd deployment, nginx TLS termination, OpenCode configuration, and database column filtering while preserving stdio debugging, with all 894 tests passing.
 type: implementation
 status: stable
 session_id: ses_de2dadc36ffejsb4yidLr5Rmb2
@@ -156,4 +156,4 @@ def test_run_network__refuses_to_start_without_a_token(self):
 
 ## References
 - External: https://linear.app/mnt/issue/MNT-254/spin-up-mcp-server-in-a-local-network
-- Related: [2026-10-11-mcp-server-review-agnostic-refactor](/pages/2026-10-11-mcp-server-review-agnostic-refactor.md)
+- Related: [MCP server review and project-agnostic refactor](/pages/2026-10-11-mcp-server-review-agnostic-refactor.md)

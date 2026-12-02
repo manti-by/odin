@@ -19,8 +19,14 @@ It uses Django 6 with Django REST Framework, PostgreSQL, Redis, and modern Pytho
   `VIDEO_MEDIA_DIRS` by the `video_scan` command (incremental by path + mtime,
   OMDb metadata cache capped at the free tier, Russian yt-dlp trailers in `/var/lib/odin/trailers`);
   the read API in `./odin/api/v1/video/` serves metadata and answers `stream/` / `trailer/` with
-  `X-Accel-Redirect` for nginx
+  `X-Accel-Redirect` for nginx. Settings: `VIDEO_MEDIA_DIRS`, `VIDEO_TRAILERS_DIR`,
+  `VIDEO_SCAN_INTERVAL`, `VIDEO_SCAN_BATCH_SIZE`, `VIDEO_FETCH_MAX_ATTEMPTS`, `OMDB_API_KEY`
+  (`odin/settings/base.py`); nginx exposes the internal `/video/source/` and `/video/trailers/`
+  locations named by `VIDEO_NGINX_MEDIA_URL` / `VIDEO_NGINX_TRAILERS_URL`
 - Tests in `./odin/tests/`
+- Project wiki (OKF v0.2) in `./wiki/pages/` — one concept page per session with OKF frontmatter;
+  `./wiki/README.md`, `./wiki/TEMPLATE.md`, `./wiki/INDEX.md` and `./wiki/QUESTIONS.md` carry
+  their own OKF frontmatter. See the Wiki section below.
 - Standalone MCP server in `./mcp_server/` — bearer-token-authenticated Streamable HTTP server (network
   by default, `--transport stdio` for local use) exposing read tools over the database, source
   docstrings, the wiki and the log directory. Project-specific values (roots, server name, Django
@@ -99,7 +105,7 @@ bun install                  # Install JS dependencies
 bun run dev                  # Vite dev server on http://localhost:5173
                              # (proxies /api, /admin, /static to Django)
 bun run build                # Type-check + production build to frontend/dist
-bun run typecheck            # tsc --noEmit only
+bun run typecheck            # tsc -b --noEmit only
 bun run lint                 # Biome check
 bun run format               # Biome format --write
 ```
@@ -109,6 +115,7 @@ Makefile shortcuts (run from the project root):
 ```bash
 make frontend-install        # bun install --cwd frontend
 make frontend                # install + build (run by `make deploy`)
+make frontend-dev            # install + Vite dev server on :5173
 make frontend-lint           # biome check
 make frontend-typecheck      # tsc -b --noEmit
 make frontend-check          # lint + typecheck (run by `make check` / `make ci`)
@@ -159,8 +166,9 @@ uv run pytest mcp_server/tests/ odin/
 uv run pytest --cov=odin --cov-report=term-missing odin/
 ```
 
-Makefile targets (what CI actually runs — `make ci` = `install check django-checks test test-mcp`,
-`Makefile:80`):
+Makefile targets (`make ci` = `install check django-checks test test-mcp`, `Makefile:83`; CI runs the
+same steps directly from `.github/workflows/checks.yml`, plus a separate `frontend-checks` job that
+runs Biome, `tsc` and the production build):
 
 ```bash
 make test        # pytest over odin/ only
@@ -178,7 +186,7 @@ in-memory SQLite settings and needs no server; `mcp_server/tests/` needs no data
 # Run all pre-commit hooks
 uv run pre-commit run
 
-# Note: `make check` also runs `git add .` before `ty check` + pre-commit (Makefile:63-66)
+# Note: `make check` also runs `git add .` before `ty check` + pre-commit (Makefile:66-69)
 
 # Individual tools
 uv run ruff check .                 # Backend lint
@@ -290,6 +298,12 @@ def schedule_update_weather():
   period entries, non-string or non-list values) is skipped by `RelayTargetStateService` instead of
   raising. `RelayMode.OVERRIDE` needs migration
   `0012_alter_relay_mode_alter_relaylog_new_mode_and_more` (MNT-255, MNT-259).
+- Both schedules are editable in the relay admin: the change page renders
+  `odin/templates/admin/schedule.html` and `override_schedule.html` (the override rows come from
+  `_override_period_row.html`) driven by `odin/static/js/admin/schedule.js`. `RelayAdmin.save_model`
+  reads the posted rows back with `_collect_periods()` / `_parse_override_periods()`, writes
+  `context["schedule"]` / `context["override_schedule"]`, then publishes the recomputed
+  `(state, mode)` pair.
 - Force and override share one helper, `RelayTargetStateService.get_manual_target_state()`
   (`odin/apps/relays/services.py:232`), which returns `(state, mode)` or `None` and applies the
   state verbatim (no servo inversion). Every type calls it in the same position, so an unsupported
@@ -318,7 +332,7 @@ hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the who
 - Schedule cycle: when none of the higher-priority rules applies (`FORCED`, `OVERRIDE`, servo `UNKNOWN`,
   servo `IGNORED`, `SUMMER`, `ANTIFREEZE`, `MIDSEASON`), the relay is forced open for 30 minutes
   every 2 hours — `hour % 2 == 0 and minute < 30`, **no night guard**, so 00:00–00:30 runs too
-  (`odin/apps/relays/services.py:141`). Pump `(ON, CYCLE)`, servo `(OFF, CYCLE)`. Outside the
+  (`odin/apps/relays/services.py:272`). Pump `(ON, CYCLE)`, servo `(OFF, CYCLE)`. Outside the
   window the schedule applies as usual (`BASIC`, or `FALLBACK` with no matching period). Midseason
   keeps its own, _different_ night guard — do not merge the two rules.
 - `RedisBus.publish_relay_control(relay_id, state, mode, user)` requires `mode` and puts it in the
@@ -328,7 +342,7 @@ hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the who
   `obj.get_target_state()` (`odin/apps/relays/admin.py:209`). Passing `obj.mode` there would send a
   stale mode next to a fresh state.
 - The `consumer` command applies both `state` and `mode` from a `RELAY_STATE_UPDATE` envelope
-  (`odin/apps/core/management/commands/consumer.py:140-149`); coruscant echoes the mode it read from
+  (`odin/apps/core/management/commands/consumer.py:134-148`); coruscant echoes the mode it read from
   `GET /api/v1/relays/<relay_id>/`. A missing, `null` or unknown mode leaves the stored column
   untouched, so valve updates from an older coruscant never clobber it. `Relay.refresh_state()`
   applies `mode` from `relays:state:<relay_id>` on the same terms.
@@ -338,7 +352,7 @@ hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the who
 - Ingest contract: `POST /api/v1/sensors/logs/` takes a string `sensor_id` (unknown IDs stored
   with `sensor=None`); producers omit fields they cannot provide.
 - `Sensor.temp`/`humidity` are denormalized calibrated caches; `is_alive` derives from
-  `updated_at` (10 min threshold, `odin/apps/sensors/models.py:111`). `SensorLogManager.current()`
+  `updated_at` (10 min threshold, `odin/apps/sensors/models.py:110`). `SensorLogManager.current()`
   uses Postgres `DISTINCT ON (sensor)` (`odin/apps/sensors/models.py:129`).
 
 ## Code Style Guidelines
@@ -357,7 +371,8 @@ Use Ruff isort with this order:
 1. Standard library imports
 2. Third-party imports
 3. First-party imports
-4. Django imports (also `rest_framework`, `django_rq`, `django_apscheduler`, `apscheduler`)
+4. Django imports (also `rest_framework`, `django_rq`, `django_apscheduler`, `apscheduler`,
+   `command_log`)
 5. Odin imports (`odin`) — configured in `[tool.ruff.lint.isort.sections]`
 6. Local folder imports
 
@@ -445,14 +460,15 @@ class Sensor(models.Model):
 - Increment version for breaking changes only
 - The aggregate `core/dashboard/` endpoint was removed (MNT-218); per-model packages live directly
   under `odin/api/v1/` (`core`, `currency`, `electricity`, `logs`, `provider`, `sensors`, `relays`,
-  `boiler`, `weather`)
+  `boiler`, `weather`, `video`)
 
 ## Dependency Management
 
 - Manage Python dependencies via **[uv](https://github.com/astral-sh/uv)** and **virtual environments**.
 - Manage frontend (JS/TS) dependencies via **[Bun](https://bun.sh/)** — `bun install` in `./frontend/`.
 - The pinned Bun version lives in `frontend/package.json` (`packageManager`); CI uses the same version.
-- `asyncpg` (MCP database tools) and `mcp` are runtime deps; `pytest-asyncio` is a dev dep enabling
+- Runtime deps added for integrations: `asyncpg` (MCP database tools), `mcp` with `uvicorn` (the MCP
+  server's network transport), and `yt-dlp` (video trailers). `pytest-asyncio` is a dev dep enabling
   `asyncio_mode = "auto"`. `bandit` is not a project dep — it runs through pre-commit only.
 - CI resolves the Python version from `requires-python` via `python-version-file: "pyproject.toml"`,
   so bumping that field changes the CI runtime.
@@ -505,6 +521,22 @@ class TestSensorsAPI:
 - Use Factory Boy (via `pytest-factoryboy`) for creating test instances
 - Use meaningful default values in factories
 - Test with different data variations
+
+## Wiki (OKF v0.2)
+
+- `wiki/pages/` is one OKF v0.2 bundle. Every `.md` under `wiki/` carries YAML frontmatter with a
+  non-empty `type`; concept pages also set `title`, `generated`, `description`, `type`, `status`,
+  `session_id`, `services`, `branch`, `tickets`, `tags`, `related`.
+- `generated` is `{ by: demetra, at: <ISO 8601 UTC> }` and replaces the old `date` field; it marks
+  the page's last meaningful change. `description` is one sentence regenerated from the page body.
+- `status` is one of OKF's `draft`, `stable`, `deprecated` (legacy `resolved`/`reference` map to
+  `stable`, `open`/`in-progress` map to `draft`).
+- Cross-links are standard markdown with the target page title and a bundle-relative path:
+  `[Title](/pages/<slug>.md)`. Do not use `[[wikilinks]]`; mirror linked filenames in `related`.
+  `/pages/...` is relative to the `wiki/pages/` bundle root, so GitHub's repository view does not
+  resolve these inline links; browse on GitHub through `INDEX.md`, whose entries use `pages/...`.
+- `wiki/INDEX.md` is the catalog and declares `okf_version: '0.2'`; `README.md`, `TEMPLATE.md` and
+  `QUESTIONS.md` document the schema. New pages follow `wiki/TEMPLATE.md`.
 
 ## Logging and Error Handling
 
@@ -574,7 +606,7 @@ class SensorConnectionError(SensorError):
 
 - Never commit secrets or API keys
 - Use environment variables for sensitive configuration
-- Run `bandit` security analysis before commits
+- Run `bandit` security analysis before commits (`uv run pre-commit run bandit`)
 - Validate all user inputs
 
 ## Pre-commit Hooks
@@ -605,7 +637,9 @@ Frontend checks are not part of pre-commit; they run via `make frontend-check`
   reloads nginx, so the React build artifacts are always served fresh
 - The MCP server runs on the ODIN host as the `mcp.service` systemd unit (`configs/mcp.service`), bound to
   `127.0.0.1:7750`; nginx terminates TLS on the existing 443 vhost and proxies `/mcp` to it, so the
-  bearer token never crosses the LAN in cleartext. The public `https://192.168.1.100/mcp` endpoint is
+  bearer token never crosses the LAN in cleartext. `make restart` installs the unit with
+  `install -m 644` and enables it before restarting, since a unit file in the checkout is not
+  registered with systemd. The public `http://192.168.1.100/mcp` endpoint is
   registered in `opencode.json`. The network transport refuses to start without `MCP_AUTH_TOKEN` (from
   the unit's `.env`); the client sends the same value as `Authorization: Bearer …` via
   `{env:MCP_AUTH_TOKEN}`. Do not expose port 7750 outside the host — nginx is the only LAN ingress.

@@ -1,17 +1,15 @@
 ---
 title: 'MNT-255: Override by schedule'
-date: '2026-10-25'
+generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
+description: This implementation page documents adding time-based relay override schedules with a new OVERRIDE mode, API validation, physical manual state handling, and antifreeze fail-safe precedence for pumps, servos, and valves, resulting in a merged feature verified by 210 relay tests and all 539 Odin tests passing on PostgreSQL.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_mnt_255_override_by_schedule_2026_10_25
-services: [relays, models, services, serializers, test_relays, AGENTS,
-  0012_alter_relay_mode_alter_relaylog_new_mode_and_more, pyproject, uv]
+services: [relays, models, services, serializers, test_relays, AGENTS, 0012_alter_relay_mode_alter_relaylog_new_mode_and_more, pyproject, uv]
 branch: mnt-255-override-by-schedule
 tickets: [MNT-255, MNT-259]
 tags: [relays, override, schedule, mode, migration, tests, backend, feature]
-related: [2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md,
-  2026-10-15-mnt-250-schedule-cycle-rule.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md,
-  2026-10-26-relay-target-state-antifreeze-review.md]
+related: [2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-10-15-mnt-250-schedule-cycle-rule.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md, 2026-10-26-relay-target-state-antifreeze-review.md]
 ---
 
 # MNT-255: Override by schedule
@@ -34,7 +32,7 @@ tree); the full `odin/` suite is green on PostgreSQL (521 passed).
 > **2026-10-26 update:** the rule order changed — `ANTIFREEZE` now answers *first*, but only for
 > missing/unusable weather or `outside_temp < -8`, and the `-8…10 °C` default band follows the
 > schedule rules again. See [Antifreeze fail-safe](#antifreeze-fail-safe) and
-> [[2026-10-26-relay-target-state-antifreeze-review]].
+> [RelayTargetStateService review — antifreeze fail-safe and rule order](/pages/2026-10-26-relay-target-state-antifreeze-review.md).
 
 ## Overview
 
@@ -299,7 +297,7 @@ on the default band creates a fresh `0.0 °C` row through `create_weather()` in
 - `ruff check`, `ruff format --check`, `ty check`, `manage.py makemigrations --check`, `manage.py
   check` → clean.
 - The 2026-10-26 rewrite itself: the unstaged draft measured **98 failed / 107 passed** across the
-  relay and boiler-mode tests; see [[2026-10-26-relay-target-state-antifreeze-review]].
+  relay and boiler-mode tests; see [RelayTargetStateService review — antifreeze fail-safe and rule order](/pages/2026-10-26-relay-target-state-antifreeze-review.md).
 
 > CI (`make test`) runs the same tests on Postgres, so the PostgreSQL numbers are the ones that
 > count.
@@ -317,11 +315,11 @@ on the default band creates a fresh `0.0 °C` row through `create_weather()` in
 
 ## References
 
-- Related: [[2026-09-22-mnt-217-relay-schedule-component]] — the regular `schedule` context and its
+- Related: [MNT-217: Relay schedule component](/pages/2026-09-22-mnt-217-relay-schedule-component.md) — the regular `schedule` context and its
   validation, reused here
-- Related: [[2026-09-23-relay-mode-compute-on-read]] — why `mode` is computed rather than trusted
-- Related: [[2026-10-15-mnt-250-schedule-cycle-rule]] — the `CYCLE` rule the override outranks
-- Related: [[2026-10-22-mnt-253-midseason-humidity-wind-research]] — the 10/17 band re-baselined here
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md) — why `mode` is computed rather than trusted
+- Related: [MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md) — the `CYCLE` rule the override outranks
+- Related: [MNT-253 — Midseason humidity & wind research](/pages/2026-10-22-mnt-253-midseason-humidity-wind-research.md) — the 10/17 band re-baselined here
 - External: Linear MNT-255
 - External: [Linear MNT-259](https://linear.app/mnt/issue/MNT-259/override-by-schedule) — the
   follow-up ticket that re-ran the same plan and verified it on PostgreSQL

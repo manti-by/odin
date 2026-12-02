@@ -1,9 +1,10 @@
 ---
 title: 'MNT-275: Video library backend in odin'
-date: '2026-10-31'
+generated: {by: demetra, at: '2026-10-31T00:00:00Z'}
+description: The MNT-275 implementation delivered Odin's Django video library app and read API with incremental media scanning, cached OMDb metadata, yt-dlp Russian trailer downloads, and nginx X-Accel-Redirect streaming, passing all 636 tests along with Django, type, and pre-commit checks.
 type: implementation
-status: resolved
-session_id: -
+status: stable
+session_id: '-'
 services: [video, video-scan, omdb, trailers, nginx, scheduler, api]
 branch: opencode/feature/mnt-275-home-cinema-backend
 tickets: [MNT-275, MNT-271]
@@ -59,6 +60,11 @@ The scheduler job defaults to a 1-minute interval with `max_instances=1`, so a s
 does not stack ticks.
 
 **File:** `odin/apps/core/scheduler.py:41`
+
+> **Note 2026-12-02 (Consistency Agent):** the `video_scan` job is currently **commented out**
+> (`odin/apps/core/scheduler.py`, disabled in the working tree on 2026-11-11), so the scan only runs
+> when invoked manually as `manage.py video_scan`. The job definition itself — interval from
+> `VIDEO_SCAN_INTERVAL`, `max_instances=1` — is unchanged.
 
 ## Step 3 — OMDb metadata
 
@@ -143,5 +149,5 @@ New tests: `odin/tests/api/test_video.py`, `odin/tests/services/test_video_{scan
 ## References
 
 - External: https://linear.app/mnt/issue/MNT-275/home-cinema-server-backend-in-odin-django-app-api-scanner
-- Related: [[2026-09-23-mnt-218-split-dashboard-api]]
-- Related: [[2026-09-11-ebusd-config-load-boiler-refresh]]
+- Related: [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md)
+- Related: [ebusd lost its device config (boiler reads all failed) + refresh timer disabled](/pages/2026-09-11-ebusd-config-load-boiler-refresh.md)

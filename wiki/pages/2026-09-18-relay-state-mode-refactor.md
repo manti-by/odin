@@ -1,18 +1,17 @@
 ---
 title: Relay state/mode refactor — review, test sync, and fixes
-date: 2026-09-18
+generated: {by: demetra, at: '2026-10-16T00:00:00Z'}
+description: This page documents the review, test synchronization, and API bug fixes for a refactor moving relay state and mode from JSON context into dedicated database columns, resulting in all 259 backend tests passing with clean lint and type checks while noting non-blocking follow-ups and later superseding changes.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_relay_state_mode_refactor_2026_09_18
 services: [relays, core, dashboard, frontend]
 branch: master
 tickets: []
 tags: [relays, state, mode, review, tests, redis]
-related: [2026-09-11-add-related-relay-field.md, 2026-09-11-relay-state-redis-consumer.md,
-  2026-09-19-mnt-215-midseason-mode.md, 2026-09-21-esp8266-indicator-icons.md,
-  2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md,
-  2026-09-28-mnt-226-relay-state-log.md, 2026-10-11-midseason-pump-cadence-30min.md]
+related: [2026-09-11-add-related-relay-field.md, 2026-09-11-relay-state-redis-consumer.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-21-esp8266-indicator-icons.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-09-28-mnt-226-relay-state-log.md, 2026-10-11-midseason-pump-cadence-30min.md]
 ---
+
 # Relay state/mode refactor — review, test sync, and fixes
 
 ## TL;DR
@@ -41,17 +40,17 @@ temperature regulation). This mirrors the pump, which runs `(ON, MIDSEASON)` onl
 minutes — pump and servo are exactly opposite in midseason.
 
 > **Note 2026-09-25 (Consistency Agent):** the midseason servo rule above was superseded by
-> [[2026-09-19-mnt-215-midseason-mode]]: the inversion was removed and
+> [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md): the inversion was removed and
 > `RelayTargetStateService.get_servo_target_state()` now returns `(OFF, MIDSEASON)` unconditionally,
 > while the pump runs only during the active daytime hour — the "exactly opposite" statement no
 > longer holds. Separately, the Step 3 `SerializerMethodField` fix was itself superseded by
-> [[2026-09-23-relay-mode-compute-on-read]], which computes `mode`/`target_state` once in a
+> [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md), which computes `mode`/`target_state` once in a
 > `to_representation` override.
 
 ## Step 1 — Sync model tests to the single-value `target_state`
 
 > **Note 2026-10-16 (Consistency Agent):** the persistence claim below is **obsolete**. On 2026-09-18
-> `Relay.target_state` did write `self.state` / `self.mode`; [[2026-09-23-relay-mode-compute-on-read]]
+> `Relay.target_state` did write `self.state` / `self.mode`; [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
 > replaced that with a pure `get_target_state()` that persists nothing. So `assert relay.mode == ...`
 > after reading `target_state` now observes a **stale stored value**, not the computed one — always assert
 > on `get_target_state()` instead. `models.py:119` is now `:116-118`.
@@ -136,9 +135,9 @@ target on every request.
 
 ## References
 
-- Related: [[2026-09-11-relay-state-redis-consumer]], [[2026-09-11-add-related-relay-field]]
-- Related: [[2026-09-19-mnt-215-midseason-mode]] — MNT-215: Midseason mode
-- Related: [[2026-09-21-esp8266-indicator-icons]] — ESP8266 relay indicators: SVG icons + mode tooltip
-- Related: [[2026-09-22-mnt-217-relay-schedule-component]] — MNT-217: Relay schedule component
-- Related: [[2026-09-28-mnt-226-relay-state-log]] — MNT-226: Relay state log
-- Related: [[2026-10-11-midseason-pump-cadence-30min]] — Midseason pump cadence — 30 minutes every 2 hours
+- Related: [Relay state sync — admin refresh and Redis consumer](/pages/2026-09-11-relay-state-redis-consumer.md), [Add self-referential related_relay field to Relay](/pages/2026-09-11-add-related-relay-field.md)
+- Related: [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md)
+- Related: [ESP8266 relay indicators: SVG icons + mode tooltip](/pages/2026-09-21-esp8266-indicator-icons.md)
+- Related: [MNT-217: Relay schedule component](/pages/2026-09-22-mnt-217-relay-schedule-component.md)
+- Related: [MNT-226: Relay state log](/pages/2026-09-28-mnt-226-relay-state-log.md)
+- Related: [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md)

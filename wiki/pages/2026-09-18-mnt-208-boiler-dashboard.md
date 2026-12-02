@@ -1,17 +1,17 @@
 ---
 title: 'MNT-208: Boiler dashboard'
-date: '2026-09-18'
+generated: {by: demetra, at: '2026-09-27T00:00:00Z'}
+description: MNT-208 implemented a boiler dashboard tile backed by a new GET /api/v1/boiler/status/ endpoint to display boiler mode, override state, target temperature, and the weekly boil schedule, and stabilized it with review fixes for boil-window timing and polling error alerts.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f4b56ab55ffeECmuDC8xiKVJm9
-services: [BoilerTile, useBoilerStatus, boiler, DashboardPage, tiles, __init__, serializers,
-  urls, views, mode, schedule, status, test_boiler, test_boiler_mode_controller, pyproject,
-  uv]
+services: [BoilerTile, useBoilerStatus, boiler, DashboardPage, tiles, __init__, serializers, urls, views, mode, schedule, status, test_boiler, test_boiler_mode_controller, pyproject, uv]
 branch: mnt-208-boiler-dashboard
 tickets: [MNT-208]
 tags: [wiki, frontend, feature]
-related: [2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-27-boiler-live-status-api.md]
+related: [2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-27-boiler-live-status-api.md, 2026-11-10-boiler-logging.md]
 ---
+
 # MNT-208: Boiler dashboard
 
 ## TL;DR
@@ -135,6 +135,7 @@ Cursor review requested changes on the initial implementation; both ERROR-level 
 
 ## References
 
-- Related: [[2026-09-23-mnt-218-split-dashboard-api]] — MNT-218: Split dashboard API
-- Related: [[2026-09-27-boiler-live-status-api]] — Boiler tile shows no temperatures — API returns override, not live status
+- Related: [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md)
+- Related: [Boiler tile shows no temperatures — API returns override, not live status](/pages/2026-09-27-boiler-live-status-api.md)
+- Related: [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) — hourly log built on this status endpoint
 - External: https://linear.app/mnt/issue/MNT-208/boiler-dashboard

@@ -1,8 +1,9 @@
 ---
 title: React frontend PR review — apply CodeRabbit + coding-guideline fixes
-date: 2026-07-21
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+description: 'This page documents the review fixes applied to React frontend PR #14, including backend refactors, frontend bug fixes, test improvements, and CI integration, resulting in 236 passing backend tests and clean lint, type-check, and build results.'
 type: implementation
-status: resolved
+status: stable
 session_id: 4127fb9e-9041-4ccd-b1a0-78d1c24a32c9
 services: [core, sensors, weather, frontend]
 branch: epic/react_frontend
@@ -24,7 +25,7 @@ Reviewed `epic/react_frontend` against `master` (93 files, the full React/Vite S
 The diff scope was the full React frontend migration: a new `frontend/` Vite+React+TS+Bun SPA replacing the server-rendered `odin/templates/index.html`, plus backend support (dashboard aggregate API, weather-chart API, CSRF endpoint, session/token auth, write throttling, SPA-serving views). CodeRabbit had left 10 unresolved inline comments plus several nitpicks across 5 review passes on PR #14 (`epic/react_frontend` → `master`); none had been addressed by later commits. The user confirmed the dashboard is an internal-only app (`odin.manti.by` → `192.168.1.100`, no auth needed), so the two security-flavored findings (unauthenticated `DashboardView`/`LogsView` exposing `error_logs`/`systemd_status`) were explicitly left alone — everything else was fixed.
 
 > **Note 2026-09-25 (Consistency Agent):** the aggregate `DashboardSerializer` in
-> `odin/api/v1/core/serializers.py` was removed by [[2026-09-23-mnt-218-split-dashboard-api]], and
+> `odin/api/v1/core/serializers.py` was removed by [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md), and
 > `useDashboardData` was renamed `usePollingData`. Steps 1–2, the `useDashboardData` bullet in
 > Step 5, and the `core/dashboard/` references below are therefore historical; the CI/`Makefile`
 > wiring and the other frontend fixes remain in effect.
@@ -53,7 +54,7 @@ The diff scope was the full React frontend migration: a new `frontend/` Vite+Rea
 **Files:** `odin/tests/factories.py`, `odin/tests/views/test_dashboard.py`, `odin/tests/views/test_index.py`, `odin/tests/views/test_views.py`
 
 - `WeatherDataFactory.temp = {"avg": "22.50"}` (mutable class default) → wrapped in `factory.LazyFunction`.
-- `test_dashboard.py`: added type hints to `setup_method`, `teardown_method`, `_make_fake_context` (this file was previously touched in [[2026-07-17-mock-kafka-systemctl-in-tests]] to mock Kafka/systemd — same class, no behavior change here, just hints).
+- `test_dashboard.py`: added type hints to `setup_method`, `teardown_method`, `_make_fake_context` (this file was previously touched in [Mock Kafka and systemctl in dashboard tests for CI](/pages/2026-07-17-mock-kafka-systemctl-in-tests.md) to mock Kafka/systemd — same class, no behavior change here, just hints).
 - `test_index.py`: added the missing success-case test (`test_index__returns_spa_shell_when_build_exists` — build present → 200 + SPA shell content); renamed all tests to the double-underscore convention already established in `test_dashboard.py` (e.g. `test_index_returns_spa_error_when_build_missing` → `test_index__returns_spa_error_when_build_missing`).
 - `test_views.py`: consolidated 3 duplicate deep-link tests into one `@pytest.mark.parametrize("url", (...))` test; renamed `test_admin_route_still_works` → `test_admin_route__still_works`.
 
@@ -66,7 +67,7 @@ The diff scope was the full React frontend migration: a new `frontend/` Vite+Rea
 - **TargetTempModal:** PATCH body changed from `{ context: { ...sensor.context, target_temp: temp } }` to `{ context: { target_temp: temp } }` — the backend (`SensorsUpdateView.perform_update`) already merges context server-side, so spreading the client's cached copy only risked clobbering fields changed elsewhere since the last dashboard poll (up to 5 min via `POLL_INTERVAL`).
 - **MiniSparkline:** tooltip data remapped from `{ v: value }` to `{ name: timestamp, value }` so Recharts' default tooltip shows a real timestamp/label instead of an array index.
 - **client.ts:** `readCookie` no longer builds a `RegExp` dynamically from the cookie name; parses `document.cookie` by manual split instead (defense-in-depth, not an active vuln today since the name is a hardcoded constant).
-- **useDashboardData:** added `isMountedRef` guard so `setData`/`setError`/`setLoading` don't fire after the component unmounts mid-request. (> **Note 2026-09-29 (Consistency Agent):** this guard was removed in [[2026-08-24-react-spa-dev-mode-debug]] — React 18 `<StrictMode>` breaks it in dev; the `fetchIdRef` staleness check alone is enough.)
+- **useDashboardData:** added `isMountedRef` guard so `setData`/`setError`/`setLoading` don't fire after the component unmounts mid-request. (> **Note 2026-09-29 (Consistency Agent):** this guard was removed in [Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug](/pages/2026-08-24-react-spa-dev-mode-debug.md) — React 18 `<StrictMode>` breaks it in dev; the `fetchIdRef` staleness check alone is enough.)
 
 ## Step 6 — CSS, docs, CI/Makefile
 
@@ -98,6 +99,6 @@ bun run build (tsc -b && vite build)                      → succeeds, dist/ ge
 
 ## References
 
-- Related: [[2026-07-17-mock-kafka-systemctl-in-tests]]
-- Related: [[2026-08-24-react-spa-dev-mode-debug]]
+- Related: [Mock Kafka and systemctl in dashboard tests for CI](/pages/2026-07-17-mock-kafka-systemctl-in-tests.md)
+- Related: [Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug](/pages/2026-08-24-react-spa-dev-mode-debug.md)
 - External: https://github.com/manti-by/odin/pull/14

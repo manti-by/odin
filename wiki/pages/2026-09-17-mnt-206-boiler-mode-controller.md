@@ -1,16 +1,17 @@
 ---
 title: 'MNT-206: Boiler mode controller'
-date: '2026-09-17'
+generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
+description: MNT-206 refactored the monolithic boiler service into a modular package and implemented BoilerModeService to determine target boiler modes from aggregated pump states and outside temperature, resolving the ticket while deferring mode application and test updates to later follow-ups.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f5078b891ffedDduGWfPH224I5
 services: [services, test_boiler_mode_controller, pyproject, uv]
 branch: mnt-206-boiler-mode-controller
 tickets: [MNT-206]
 tags: [wiki, backend, feature]
-related: [2026-09-11-ebusd-config-load-boiler-refresh.md,
-  2026-09-18-mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron.md]
+related: [2026-09-11-ebusd-config-load-boiler-refresh.md, 2026-09-18-mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron.md, 2026-11-10-boiler-logging.md]
 ---
+
 # MNT-206: Boiler mode controller
 
 ## TL;DR
@@ -105,10 +106,11 @@ The implementation plan for the BoilerModeService is as follows:
 > **Note 2026-09-25 (Consistency Agent):** both follow-ups are resolved in the current tree. The test
 > imports `BoilerModeService`/`BoilerMode` from `odin/apps/boiler/services/mode.py` and exercises
 > `get_target_mode()`. The apply half was added later as `odin/apps/boiler/services/controller.py`
-> (see [[2026-09-18-mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron]]), which consumes
+> (see [MNT-207: Wire boiler mode controller into scheduler tick / cron](/pages/2026-09-18-mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron.md)), which consumes
 > `BoilerMode.OFF`/`CLEAR_OVERRIDE`.
 
 ## References
 
-- Related: [[2026-09-11-ebusd-config-load-boiler-refresh]] — ebusd lost its device config (boiler reads all failed) + refresh timer disabled
+- Related: [ebusd lost its device config (boiler reads all failed) + refresh timer disabled](/pages/2026-09-11-ebusd-config-load-boiler-refresh.md)
+- Related: [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) — consumes `BoilerModeService` through `get_current_state()`
 - External: https://linear.app/mnt/issue/MNT-206/boiler-mode-controller

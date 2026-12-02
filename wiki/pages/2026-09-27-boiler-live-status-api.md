@@ -1,14 +1,15 @@
 ---
 title: Boiler tile shows no temperatures — API returns override, not live status
-date: 2026-09-27
+generated: {by: demetra, at: '2026-09-27T00:00:00Z'}
+description: The boiler dashboard tile showed missing temperatures because the boiler status API only exposed override setpoints, so the API and frontend tile were updated to return and display live ebusd temperatures, setpoints, and modulation, with all tests and checks passing.
 type: debug
-status: resolved
+status: stable
 session_id: ses_boiler_live_status_api_2026_09_27
 services: [boiler, main]
 branch: master
 tickets: []
 tags: [boiler, ebusd, api, react, dashboard]
-related: [2026-09-18-mnt-208-boiler-dashboard.md]
+related: [2026-09-18-mnt-208-boiler-dashboard.md, 2026-11-10-boiler-logging.md]
 ---
 
 # Boiler tile shows no temperatures — API returns override, not live status
@@ -133,7 +134,8 @@ the tile.
 
 ## References
 
-- Related: [[2026-09-18-mnt-208-boiler-dashboard]]
+- Related: [MNT-208: Boiler dashboard](/pages/2026-09-18-mnt-208-boiler-dashboard.md)
+- Related: [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) — the hourly snapshot that reuses these live eBus fields
 - Files: `odin/api/v1/boiler/views.py`, `odin/api/v1/boiler/serializers.py`,
   `odin/apps/boiler/services/status.py`, `odin/apps/boiler/management/commands/boiler_status.py`,
   `frontend/src/lib/api/boiler.ts`, `frontend/src/components/tile/BoilerTile.tsx`,

@@ -1,8 +1,9 @@
 ---
 title: Fix type errors and verify CI flow
-date: 2026-07-16
+generated: {by: demetra, at: '2026-08-24T00:00:00Z'}
+description: The page documents fixing nine ty type errors across five files and two test stubs for non-debug mode, resulting in a clean type check and a fully passing 193-test CI run after configuring PostgreSQL, Redis, and sourcing the environment file.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_0962f911dffeNV7Q0xyksdxnmJ
 services: [core, sensors, relays, currency]
 branch: master
@@ -97,4 +98,4 @@ Round 3 details:
 
 ## References
 
-- Related: [[2026-07-16-sensor-model-queryset-manager]]
+- Related: [Sensor Model QuerySet and Manager Investigation](/pages/2026-07-16-sensor-model-queryset-manager.md)

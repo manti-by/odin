@@ -237,11 +237,14 @@ def summarize_meta(meta: dict[str, Any]) -> str:
         meta: The page frontmatter mapping.
 
     Returns:
-        str: A comma-joined summary of type, date, status and list fields.
+        str: A comma-joined summary of type, generated.at, status and list
+            fields.
     """
+    generated = meta.get("generated")
+    generated_at = generated.get("at") if isinstance(generated, dict) else None
     parts = [
         f"type: {meta.get('type') or '-'}",
-        f"date: {meta.get('date') or '-'}",
+        f"generated: {generated_at or '-'}",
         f"status: {meta.get('status') or '-'}",
     ]
     for key in ("services", "areas", "tags", "tickets"):
@@ -306,7 +309,7 @@ AVAILABLE_TOOLS = [
     Tool(
         name="wiki_list_pages",
         description=(
-            "List all project wiki pages with their metadata (title, type, date, status, services, "
+            "List all project wiki pages with their metadata (title, type, generated, status, services, "
             "areas, tags, tickets) without reading page bodies."
         ),
         input_schema={

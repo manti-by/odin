@@ -1,16 +1,17 @@
 ---
 title: 'MNT-207: Wire boiler mode controller into scheduler tick / cron'
-date: '2026-09-18'
+generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
+description: MNT-207 implemented BoilerModeController with a testable wrapper and wired it into APScheduler as a DST-safe five-minute interval job, though the scheduled job was later commented out pending MNT-216 while leaving the controller service intact.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f4b5201d1ffecEL0NTp7C5FSiC
-services: [__init__, controller, mode, scheduler, test_boiler_mode_controller, pyproject,
-  uv]
+services: [__init__, controller, mode, scheduler, test_boiler_mode_controller, pyproject, uv]
 branch: mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron
 tickets: [MNT-207]
 tags: [wiki, backend, feature]
 related: [2026-09-17-mnt-206-boiler-mode-controller.md]
 ---
+
 # MNT-207: Wire boiler mode controller into scheduler tick / cron
 
 ## TL;DR
@@ -28,7 +29,7 @@ The implementation involved creating a new `BoilerModeController` class in `odin
 > invoked periodically — see the commented block at `odin/apps/core/scheduler.py:40`. Re-enabling is
 > tracked by MNT-216 ("Fix boiler blocking state", in progress). The controller code itself is
 > unchanged in `odin/apps/boiler/services/controller.py`; the decision half remains
-> [[2026-09-17-mnt-206-boiler-mode-controller]].
+> [MNT-206: Boiler mode controller](/pages/2026-09-17-mnt-206-boiler-mode-controller.md).
 
 ## Changed files
 

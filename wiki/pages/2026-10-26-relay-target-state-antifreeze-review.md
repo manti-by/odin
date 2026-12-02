@@ -1,17 +1,15 @@
 ---
-title: 'RelayTargetStateService review — antifreeze fail-safe and rule order'
-date: '2026-10-26'
+title: RelayTargetStateService review — antifreeze fail-safe and rule order
+generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
+description: This page documents a code review of a draft rewrite of RelayTargetStateService for the antifreeze fail-safe and rule ordering, detailing how the flawed implementation was corrected with a separate weather mode enum, a shared two-hour weather freshness check, restored manual controls across all relay types, and updated documentation and tests resulting in 539 passing odin tests.
 type: code-review
-status: resolved
+status: stable
 session_id: ses_relay_target_state_antifreeze_review_2026_10_26
 services: [relays-services, boiler-mode, weather-models]
 branch: master
 tickets: []
 tags: [relays, antifreeze, fail-safe, force_state, override, midseason, weather, pump, servo, valve, code-review]
-related: [2026-10-25-mnt-255-override-by-schedule.md, 2026-10-15-mnt-250-schedule-cycle-rule.md,
-  2026-09-19-mnt-215-midseason-mode.md, 2026-10-11-midseason-pump-cadence-30min.md,
-  2026-10-22-mnt-253-midseason-humidity-wind-research.md, 2026-09-23-relay-mode-compute-on-read.md,
-  2026-09-17-mnt-206-boiler-mode-controller.md]
+related: [2026-10-25-mnt-255-override-by-schedule.md, 2026-10-15-mnt-250-schedule-cycle-rule.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-10-11-midseason-pump-cadence-30min.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-09-17-mnt-206-boiler-mode-controller.md]
 ---
 
 # RelayTargetStateService review — antifreeze fail-safe and rule order
@@ -132,7 +130,7 @@ Servo:
    (> **Note 2026-11-09:** this step originally read "inverted, `(OFF|ON, OVERRIDE)`" — the servo
    inversion was removed from `get_manual_target_state()` on 2026-11-09, so the force and override
    answers map every type verbatim to its physical state. See the 2026-11-09 note in
-   [[2026-10-25-mnt-255-override-by-schedule]].)
+   [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md).)
 6. `SUMMER` and `MIDSEASON` → `(OFF, band)`.
 7. Default band → cycle window `(OFF, CYCLE)`, then sensor regulation `BASIC`, else `(OFF, FALLBACK)`.
 
@@ -194,7 +192,7 @@ Applied 2026-10-26, in the same session as this review:
   `TestRelaysManualControl`, plus a fail-safe case on the retrieve endpoint and two boiler
   freshness cases. Full `odin/` suite: **539 passed**.
 - Docs: the relay bullets in `AGENTS.md` and the fail-safe section of
-  [[2026-10-25-mnt-255-override-by-schedule]] now describe this rule order.
+  [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md) now describe this rule order.
 
 ## Follow-ups
 
@@ -208,16 +206,16 @@ Applied 2026-10-26, in the same session as this review:
   type, the two-hour staleness guard, force/override asymmetry, `IGNORED` beating a forced close and the `10 °C`
   edge.
 - Rewrite the relay-control bullets in `AGENTS.md` and the "Antifreeze fail-safe" section of
-  [[2026-10-25-mnt-255-override-by-schedule]] to match the code; drop the invented test names and counts.
+  [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md) to match the code; drop the invented test names and counts.
 - Environment: the project `.venv` scripts still point at the old `home/odin/` path, so `uv run pytest` fails to
   spawn; `uv run python -m pytest` works, and `make install` after deleting `.venv` fixes it properly.
 
 ## References
 
-- Related: [[2026-10-25-mnt-255-override-by-schedule]] — override rule whose placement is restored here
-- Related: [[2026-10-15-mnt-250-schedule-cycle-rule]] — the `-8 … 10 °C` default band and cycle rule kept alive
-- Related: [[2026-09-19-mnt-215-midseason-mode]] — servos always open in midseason
-- Related: [[2026-10-11-midseason-pump-cadence-30min]] — pump daytime cadence
-- Related: [[2026-10-22-mnt-253-midseason-humidity-wind-research]] — raw-temp antifreeze edge, Steadman gate
-- Related: [[2026-09-23-relay-mode-compute-on-read]] — why every call site computes mode on read
-- Related: [[2026-09-17-mnt-206-boiler-mode-controller]] — `get_pumps_state()` consumer of the pump state
+- Related: [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md) — override rule whose placement is restored here
+- Related: [MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md) — the `-8 … 10 °C` default band and cycle rule kept alive
+- Related: [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md) — servos always open in midseason
+- Related: [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md) — pump daytime cadence
+- Related: [MNT-253 — Midseason humidity & wind research](/pages/2026-10-22-mnt-253-midseason-humidity-wind-research.md) — raw-temp antifreeze edge, Steadman gate
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md) — why every call site computes mode on read
+- Related: [MNT-206: Boiler mode controller](/pages/2026-09-17-mnt-206-boiler-mode-controller.md) — `get_pumps_state()` consumer of the pump state

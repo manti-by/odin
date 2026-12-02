@@ -1,15 +1,15 @@
 ---
 title: Mock Kafka and systemctl in dashboard tests for CI
-date: 2026-07-17
+generated: {by: demetra, at: '2026-10-11T00:00:00Z'}
+description: The page documents mocking Kafka and systemctl in dashboard tests to remove CI dependencies, which made all 9 dashboard tests pass and reduced full-suite failures from 7 to 0, though Kafka mocking is now obsolete after Kafka’s removal while systemctl mocking remains relevant.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_090b6cef1ffeZJhabRdjqA2WRX
 services: [main]
 branch: master
 tickets: []
 tags: [testing, ci, kafka, mocking]
-related: [2026-07-21-react-frontend-pr-review-fixes.md,
-  2026-09-23-mnt-218-split-dashboard-api.md]
+related: [2026-07-21-react-frontend-pr-review-fixes.md, 2026-09-23-mnt-218-split-dashboard-api.md]
 ---
 
 # Mock Kafka and systemctl in dashboard tests for CI
@@ -24,7 +24,7 @@ Dashboard tests fail in CI / macOS because `KafkaService.get_relay_data()` tries
 > `odin/apps/core/services.py` and is still patched in `odin/tests/api/test_systemd.py`. The
 > aggregate dashboard view was also removed, so `test_dashboard.py` no longer exists; the dashboard
 > tests now live in `odin/tests/api/test_sensors_dashboard.py`. See
-> [[2026-09-23-mnt-218-split-dashboard-api]].
+> [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md).
 
 ---
 
@@ -73,5 +73,5 @@ Full suite: 7 failed → 0 failed     ✓
 
 ## References
 
-- Related: [[2026-07-21-react-frontend-pr-review-fixes]]
-- Related: [[2026-09-23-mnt-218-split-dashboard-api]] — removed the aggregate dashboard endpoint this page's mocks targeted
+- Related: [React frontend PR review — apply CodeRabbit + coding-guideline fixes](/pages/2026-07-21-react-frontend-pr-review-fixes.md)
+- Related: [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md) — removed the aggregate dashboard endpoint this page's mocks targeted

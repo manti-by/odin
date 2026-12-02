@@ -1,17 +1,15 @@
 ---
-title: 'MNT-250 spec review — schedule cycle rule'
-date: '2026-10-15'
+title: MNT-250 spec review — schedule cycle rule
+generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
+description: This page reviews and resolves the contradictory MNT-250 specification and documents implementing a schedule-branch cycle mode that turns pumps on and opens servos for 30 minutes every two hours without altering midseason behavior, complete with a migration, updated tests, and documentation verified by 666 passing tests while remaining uncommitted on its feature branch pending a commit and pull request.
 type: investigation
-status: resolved
+status: stable
 session_id: ses_ebf751bfcffeiEqITts04JPY14
 services: [relays-services, test_relays, AGENTS]
 branch: master
 tickets: [MNT-250]
 tags: [relays, midseason, schedule, pump, servo, spec-review, mode]
-related: [2026-10-11-midseason-pump-cadence-30min.md, 2026-09-19-mnt-215-midseason-mode.md,
-  2026-09-23-relay-mode-compute-on-read.md, 2026-09-22-mnt-217-relay-schedule-component.md,
-  2026-10-22-mnt-253-midseason-humidity-wind-research.md, 2026-10-25-mnt-255-override-by-schedule.md,
-  2026-10-26-relay-target-state-antifreeze-review.md]
+related: [2026-10-11-midseason-pump-cadence-30min.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md, 2026-10-25-mnt-255-override-by-schedule.md, 2026-10-26-relay-target-state-antifreeze-review.md]
 ---
 
 # MNT-250 spec review — schedule cycle rule
@@ -62,7 +60,7 @@ Implemented on `opencode/feature/mnt-250-schedule-cycle-rule` (not committed as 
    `8 < t < 15`.
 
 3. **"Servo outside the window — fall back to the schedule" contradicted "always open".** A servo has no
-   30-minute window, so the bullet would have reverted most of [[2026-09-19-mnt-215-midseason-mode]] — the servo
+   30-minute window, so the bullet would have reverted most of [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md) — the servo
    would return to target-temp regulation nearly all day.
 
 4. **"Pump outside the window … midseason only forces `ON` for 30 minutes every 2 hours?"** ended in a question
@@ -92,8 +90,8 @@ Implemented on `opencode/feature/mnt-250-schedule-cycle-rule` (not committed as 
 > **Note 2026-10-26 (Consistency Agent):** the band edges below are the MNT-250-day values. They
 > later moved: commit `0356c8f` shifted the band to `10 < t < 17` (extended to `< 20` by the
 > Steadman apparent temperature, edge `< 17`), and the 2026-10-26 antifreeze rewrite made the lower
-> edge inclusive (`t >= 10` is midseason) — see [[2026-10-25-mnt-255-override-by-schedule]] and
-> [[2026-10-26-relay-target-state-antifreeze-review]]. The precedence shape (weather bands before
+> edge inclusive (`t >= 10` is midseason) — see [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md) and
+> [RelayTargetStateService review — antifreeze fail-safe and rule order](/pages/2026-10-26-relay-target-state-antifreeze-review.md). The precedence shape (weather bands before
 > the schedule branch, cycle rule inside it) is unchanged.
 
 Evaluated in the schedule branch, i.e. after every higher-priority rule has declined. Precedence is unchanged:
@@ -125,13 +123,13 @@ The rule itself:
 > `get_weather_mode()` and the pump cadence is `:136-140`; the pump cycle return is `:142-144` and
 > the servo's `:168-170`. Rules unchanged except midseason's 15 °C top edge, which now extends to
 > 20 °C when the Steadman apparent temperature is below 15 —
-> ([[2026-10-22-mnt-253-midseason-humidity-wind-research]], merged as PR #44)
+> ([MNT-253 — Midseason humidity & wind research](/pages/2026-10-22-mnt-253-midseason-humidity-wind-research.md), merged as PR #44)
 >
 > **Correction 2026-11-09 (Consistency Agent):** the apparent-temperature gate is below **17 °C**,
 > not 15: `SUMMER_TEMP_MIN` moved to 17 with the MNT-255 band re-baseline (`SUMMER_TEMP_MIN` /
 > `MIDSEASON_TEMP_MIN = 10` / `MIDSEASON_EXTENDED_TEMP_MAX = 20` at `services.py:131-134`), and the
 > midseason band itself became `10 <= t < 17` with a `< 20` apparent-temperature extension. The
-> 2026-10-22 note above is preserved as written; see [[2026-10-25-mnt-255-override-by-schedule]].
+> 2026-10-22 note above is preserved as written; see [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md).
 
 ## Decisions taken
 
@@ -318,7 +316,7 @@ clock-pinning fixture). Status deliberately left at `In Progress` — no commit,
 ## References
 
 - Linear: https://linear.app/mnt/issue/MNT-250
-- Related: [[2026-10-11-midseason-pump-cadence-30min]]
-- Related: [[2026-09-19-mnt-215-midseason-mode]]
-- Related: [[2026-09-23-relay-mode-compute-on-read]]
-- Related: [[2026-09-22-mnt-217-relay-schedule-component]]
+- Related: [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md)
+- Related: [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md)
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
+- Related: [MNT-217: Relay schedule component](/pages/2026-09-22-mnt-217-relay-schedule-component.md)

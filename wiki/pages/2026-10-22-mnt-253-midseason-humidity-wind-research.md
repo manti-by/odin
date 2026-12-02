@@ -1,15 +1,15 @@
 ---
 title: MNT-253 — Midseason humidity & wind research
-date: 2026-10-22
+generated: {by: demetra, at: '2026-10-26T00:00:00Z'}
+description: MNT-253 investigated how wind and humidity affect midseason relay control and indoor cooling, found that conduction dominates indoor heat loss, and resulted in a merged asymmetric Steadman apparent-temperature gate on the upper midseason edge while keeping the lower edge, missing-data fallback, and antifreeze protection on raw temperature.
 type: investigation
-status: resolved
+status: stable
 session_id: ses_mnt253_midseason_weather_research_2026_10_22
 services: [weather, relays-services]
 branch: feature/mnt-253-midseason-updates
 tickets: [MNT-253]
 tags: [weather, midseason, apparent-temperature, wind, humidity, research]
-related: [2026-09-19-mnt-215-midseason-mode.md, 2026-10-11-midseason-pump-cadence-30min.md, 2026-10-15-mnt-250-schedule-cycle-rule.md,
-  2026-10-25-mnt-255-override-by-schedule.md, 2026-10-26-relay-target-state-antifreeze-review.md]
+related: [2026-09-19-mnt-215-midseason-mode.md, 2026-10-11-midseason-pump-cadence-30min.md, 2026-10-15-mnt-250-schedule-cycle-rule.md, 2026-10-25-mnt-255-override-by-schedule.md, 2026-10-26-relay-target-state-antifreeze-review.md]
 ---
 
 # MNT-253 — Midseason humidity & wind research
@@ -37,8 +37,8 @@ Fallback rule: any missing input → fall back to today's temp band (fail-safe =
 > **Note 2026-10-26 (Consistency Agent):** the `8 < t < 15` / `8 < ta` edges below are the research-day
 > values. The band later moved to `10 <= t < 17` (extended to `< 20` when the Steadman apparent
 > temperature is `< 17`); the asymmetric shape proposed here — raw-temp bottom edge, feels-like top
-> edge, antifreeze raw-only — is what shipped. See [[2026-10-25-mnt-255-override-by-schedule]] and
-> [[2026-10-26-relay-target-state-antifreeze-review]].
+> edge, antifreeze raw-only — is what shipped. See [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md) and
+> [RelayTargetStateService review — antifreeze fail-safe and rule order](/pages/2026-10-26-relay-target-state-antifreeze-review.md).
 
 The gate is **asymmetric, not a single-variable swap**: the raw bottom edge `8 < ta` stays, and the
 top edge becomes a feels-like extension — midseason also covers `15 <= ta < 20` when `AT < 15`.
@@ -216,9 +216,9 @@ Summer-night subsample (611 hourly bins, living room CENTAX-01, heating off, no 
 
 ## References
 
-- Related: [[2026-09-19-mnt-215-midseason-mode]]
-- Related: [[2026-10-11-midseason-pump-cadence-30min]]
-- Related: [[2026-10-15-mnt-250-schedule-cycle-rule]]
+- Related: [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md)
+- Related: [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md)
+- Related: [MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md)
 - External: https://linear.app/mnt/issue/MNT-253/midseason-updates
 - External: Steadman apparent temp — https://en.wikipedia.org/wiki/Apparent_temperature
 - External: AIVC — heat loss from infiltration as f(wind speed, ΔT) —

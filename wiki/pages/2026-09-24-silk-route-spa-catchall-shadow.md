@@ -1,8 +1,9 @@
 ---
 title: Silk profiler unreachable — SPA catch-all shadows /silk/
-date: 2026-09-24
+generated: {by: demetra, at: '2026-09-24T00:00:00Z'}
+description: This page diagnoses why the local Django admin and Silk profiler were unreachable due to a stopped dev server and an SPA catch-all route shadowing /silk/, and records that starting the server and excluding silk from the catch-all lookahead restored both admin login and the Silk profiler pages.
 type: debug
-status: resolved
+status: stable
 session_id: ses_f2aeab5d8ffehDscB5kjUAABCV
 services: [main]
 branch: master
@@ -141,5 +142,5 @@ Verified after restarting `runserver`:
 
 ## References
 
-- Related: [[2026-08-24-react-spa-dev-mode-debug]]
+- Related: [Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug](/pages/2026-08-24-react-spa-dev-mode-debug.md)
 - Files: `odin/urls.py`, `odin/settings/dev.py`, `odin/apps/core/views.py`

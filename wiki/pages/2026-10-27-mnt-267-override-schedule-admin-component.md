@@ -1,16 +1,15 @@
 ---
 title: 'MNT-267: Override schedule admin component'
-date: '2026-10-27'
+generated: {by: demetra, at: '2026-10-27T00:00:00Z'}
+description: MNT-267 added an editable override schedule component to the relay Django admin edit page via a new template, extended JavaScript, admin save logic, tests, and wiki documentation, with all tests passing despite minor pytest warnings.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_e825f8a3affezWSHduV4eTXQ2M
-services: [admin, schedule, _override_period_row, override_schedule, test_relay_admin,
-  pyproject, .sessions, INDEX, 2026-10-27-mnt-267-override-schedule-admin-component]
+services: [admin, schedule, _override_period_row, override_schedule, test_relay_admin, pyproject, .sessions, INDEX, 2026-10-27-mnt-267-override-schedule-admin-component]
 branch: mnt-267-override-schedule-admin-component
 tickets: [MNT-267]
 tags: [wiki, backend, feature]
-related: [2026-10-25-mnt-255-override-by-schedule.md, 2026-09-22-mnt-217-relay-schedule-component.md,
-  2026-10-26-relay-target-state-antifreeze-review.md]
+related: [2026-10-25-mnt-255-override-by-schedule.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-10-26-relay-target-state-antifreeze-review.md]
 ---
 
 # MNT-267: Override schedule admin component
@@ -39,11 +38,17 @@ A new wiki page `wiki/pages/2026-10-27-mnt-267-override-schedule-admin-component
 ## Test Results
 The tests passed, and the wiki page was added. However, there were some warnings and errors during the testing process, including a `PytestUnknownMarkWarning` and a `DeprecationWarning`.
 
+> **Note 2026-12-02 (Consistency Agent):** the save path now reads the raw POST data through
+> `_parse_override_periods()` (prefix `override_schedule-periods-`, fields in
+> `OVERRIDE_PERIOD_FIELDS`), not a "parallel `period_data` dict". Rows missing a field are dropped,
+> malformed values raise `ValidationError`, and removing every row writes
+> `context["override_schedule"] = {"periods": []}` instead of leaving the old one in place.
+
 ## Follow-ups
 - None
 
 ## References
 - External: https://linear.app/mnt/issue/MNT-267/override-schedule-admin-component
-- Related: [[2026-10-25-mnt-255-override-by-schedule]]
-- Related: [[2026-09-22-mnt-217-relay-schedule-component]]
-- Related: [[2026-10-26-relay-target-state-antifreeze-review]]
+- Related: [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md)
+- Related: [MNT-217: Relay schedule component](/pages/2026-09-22-mnt-217-relay-schedule-component.md)
+- Related: [RelayTargetStateService review — antifreeze fail-safe and rule order](/pages/2026-10-26-relay-target-state-antifreeze-review.md)

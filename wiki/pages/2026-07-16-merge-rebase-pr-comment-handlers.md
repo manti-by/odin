@@ -1,16 +1,15 @@
 ---
 title: Merge/Rebase PR Comment Handlers — Not Found
-date: 2026-07-16
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+description: An exhaustive search found no existing GitHub PR merge/rebase comment handlers, webhook processing, or notification read-state tracking, so any GitHub PR/webhook integration must be built from scratch while current WebPush notifications remain fire-and-forget without read status.
 type: investigation
-status: resolved
+status: stable
 session_id: ses_0936bf8b4ffeicx7i5kyhe8LEa
 services: []
 branch: master
 tickets: []
 tags: [github, pr, webhooks, notifications, pr-comments]
-related:
-  - 2026-07-16-github-pr-webhooks-search.md
-  - 2026-07-16-merge-rebase-pr-comment-listener.md
+related: [2026-07-16-github-pr-webhooks-search.md, 2026-07-16-merge-rebase-pr-comment-listener.md]
 ---
 
 # Merge/Rebase PR Comment Handlers — Not Found
@@ -75,6 +74,6 @@ Searched for `mark_read`, `mark_as_read`, notification read-state models, and vi
 
 ## References
 
-- Related: [[2026-07-16-github-pr-webhooks-search]]
-- Related: [[2026-07-16-merge-rebase-pr-comment-listener]]
+- Related: [Codebase search — GitHub/PR webhooks and notifications](/pages/2026-07-16-github-pr-webhooks-search.md)
+- Related: [PR merge/rebase comment listener marks as read despite errors](/pages/2026-07-16-merge-rebase-pr-comment-listener.md)
 - External: Search performed per user request to locate merge/rebase PR comment processing code.

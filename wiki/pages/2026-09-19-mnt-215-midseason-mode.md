@@ -1,17 +1,17 @@
 ---
 title: 'MNT-215: Midseason mode'
-date: '2026-09-19'
+generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
+description: This page documents the MNT-215 implementation of midseason relay mode, configuring pumps to cycle during daytime hours while keeping servos unconditionally open, removing the ignored relay state, and switching test settings to MD5 password hashing, resulting in all 58 relay tests passing and full suite runtime dropping from 82 seconds to 4 seconds.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f47a82a55ffe6EHsQbDq9UIfPs
 services: [Makefile, services, models, frontend, test_relays, pyproject, uv, .sessions, INDEX, 2026-09-19-mnt-215-midseason-mode]
 branch: mnt-215-midseason-mode
 tickets: [MNT-215]
 tags: [wiki, feature, backend, frontend]
-related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-21-esp8266-indicator-icons.md,
-  2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md,
-  2026-10-11-midseason-pump-cadence-30min.md, 2026-10-15-mnt-250-schedule-cycle-rule.md]
+related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-21-esp8266-indicator-icons.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-10-11-midseason-pump-cadence-30min.md, 2026-10-15-mnt-250-schedule-cycle-rule.md]
 ---
+
 # MNT-215: Midseason mode
 
 ## TL;DR
@@ -21,7 +21,7 @@ Midseason mode activates the pump in the daytime window defined by
 — replacing the original *1 hour every 3 hours* (`hour >= 6 and hour % 3 == 0`, which this page
 describes as originally shipped) and the still-earlier 10-minute-every-hour rule. Servos stay open
 (`OFF, MIDSEASON`) for the whole midseason window rather than inverting with the pump. The
-`hour % 3` cadence below is historical; see [[2026-10-11-midseason-pump-cadence-30min]].
+`hour % 3` cadence below is historical; see [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md).
 
 ---
 
@@ -30,7 +30,7 @@ describes as originally shipped) and the still-earlier 10-minute-every-hour rule
 The implementation updated the relay state service in `odin/apps/relays/services.py` to enable midseason mode on a repeating daytime window. Key changes include updates to the `get_pump_target_state` and `get_servo_target_state` methods, as well as the addition of a new wiki page `wiki/pages/2026-09-19-mnt-215-midseason-mode.md` and test updates in `odin/tests/models/test_relays.py`. A later refinement scoped the pump activation to daytime hours (`hour >= 6`) and made servos unconditionally open during midseason.
 
 The cadence shipped here was *1 hour every 3 hours*; it is now *30 minutes every 2 hours* — see the
-note above and [[2026-10-11-midseason-pump-cadence-30min]].
+note above and [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md).
 
 ## Changed files
 
@@ -39,7 +39,7 @@ note above and [[2026-10-11-midseason-pump-cadence-30min]].
 - `odin/apps/relays/services.py` (4/4)
 - `odin/settings/test.py` (2/0)
 - `odin/tests/models/test_relays.py` (84/10)
-- `frontend/` (relay indicator icons — see [[2026-09-21-esp8266-indicator-icons]])
+- `frontend/` (relay indicator icons — see [ESP8266 relay indicators: SVG icons + mode tooltip](/pages/2026-09-21-esp8266-indicator-icons.md))
 - `pyproject.toml` (1/1)
 - `uv.lock` (1/1)
 - `wiki/.sessions.json` (2/1)
@@ -79,12 +79,12 @@ Makefile                                        |   7 +-
 > and the predicate itself moved to `services.py:136-140` on 2026-10-22 when MNT-253 extracted the
 > band check into `get_weather_mode()` at `:101`).
 > The servo rule and the `hour >= 6` night guard are unchanged. See
-> [[2026-10-11-midseason-pump-cadence-30min]].
+> [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md).
 >
 > **Note 2026-10-16 (Consistency Agent):** MNT-250 did **not** touch midseason — band, cadence and night
 > guard are all as documented above. It added a separate, night-guard-free `CYCLE` rule in the *schedule*
 > branch, which looks similar but is a different decision path. See
-> [[2026-10-15-mnt-250-schedule-cycle-rule]].
+> [MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md).
 
 ### Key Technical Decisions
 - Window selection is based on `self.now.hour % 3 == 0`, using the modulus operator against the 24-hour clock. *(superseded — see the note above)*
@@ -109,7 +109,7 @@ Follow-up changes in the working tree after the initial merge adjust the midseas
   is off) is kept.
 - **Frontend** — the ESP8266 tile now renders relay state/mode via SVG icons and dots instead of
   the old `is_on`-based dots; the `MIDSEASON` mode is surfaced as a tooltip on the indicator. See
-  [[2026-09-21-esp8266-indicator-icons]].
+  [ESP8266 relay indicators: SVG icons + mode tooltip](/pages/2026-09-21-esp8266-indicator-icons.md).
 - **`odin/tests/models/test_relays.py`** — midseason tests updated to the refined behavior.
 - **`odin/settings/test.py`** — `PASSWORD_HASHERS` set to the fast MD5 hasher (test speedup).
 
@@ -131,7 +131,7 @@ Follow-up changes in the working tree after the initial merge adjust the midseas
 
 ## References
 
-- Related: [[2026-09-18-relay-state-mode-refactor]] — established the compute-on-read `RelayMode` split this page extended
-- Related: [[2026-09-22-mnt-217-relay-schedule-component]] — MNT-217: Relay schedule component
-- Related: [[2026-09-23-relay-mode-compute-on-read]] — Relay mode computed on read
+- Related: [Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md) — established the compute-on-read `RelayMode` split this page extended
+- Related: [MNT-217: Relay schedule component](/pages/2026-09-22-mnt-217-relay-schedule-component.md)
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
 - External: https://linear.app/mnt/issue/MNT-215/midseason-mode

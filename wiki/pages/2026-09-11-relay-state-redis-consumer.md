@@ -1,16 +1,17 @@
 ---
 title: Relay state sync — admin refresh and Redis consumer
-date: 2026-09-11
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+description: This page documents adding immediate relay state synchronization in ODIN by refreshing state on Django admin loads and extending the existing Redis consumer to handle RELAY_STATE_UPDATE messages without introducing a new systemd service, passing all lint checks and 49 tests.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f6fa428f0ffeMnvUy6e1mzal4k
 services: [relays, sensors, core]
 branch: master
 tickets: []
 tags: [redis, pubsub, relays, django-admin, consumer, systemd]
-related: [2026-09-11-add-related-relay-field.md, 2026-09-18-relay-state-mode-refactor.md,
-  2026-09-28-mnt-226-relay-state-log.md, 2026-09-29-relay-log-consumer-fixes.md]
+related: [2026-09-11-add-related-relay-field.md, 2026-09-18-relay-state-mode-refactor.md, 2026-09-28-mnt-226-relay-state-log.md, 2026-09-29-relay-log-consumer-fixes.md]
 ---
+
 # Relay state sync — admin refresh and Redis consumer
 
 ## TL;DR
@@ -43,7 +44,7 @@ adding a fifth service.
 > **Note 2026-09-25 (Consistency Agent):** the consumer command has since moved to
 > `odin/apps/core/management/commands/consumer.py` (tests in `odin/tests/commands/test_consumer.py`),
 > and `Relay.refresh_state()` now writes the dedicated `state` column instead of
-> `Relay.context["state"]` (see [[2026-09-18-relay-state-mode-refactor]]). The `consume_sensors`
+> `Relay.context["state"]` (see [Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md)). The `consume_sensors`
 > path and context-write references below are otherwise historical.
 
 ## Step 1 — refresh relay state in the admin
@@ -144,6 +145,10 @@ def process_relay_message(self, message: dict[str, Any]) -> None:
 **File:** `configs/sensor-consumer.service:2` — description updated to
 "Sensor and relay consumer for ODIN server". No new unit or `Makefile deploy` entry.
 
+> **Note 2026-12-02 (Consistency Agent):** the unit file is now `configs/consumer.service` (same
+> `Description`, `ExecStart … manage.py consumer`); the old `sensor-consumer.service` name no longer
+> exists in `configs/`. The `sensor-consumer-{access,error}.log` paths it writes are unchanged.
+
 ## Test Results
 
 - `uv run ruff check` + `ruff format --check` on changed Python files — clean.
@@ -164,7 +169,7 @@ def process_relay_message(self, message: dict[str, Any]) -> None:
 
 ## References
 
-- Related: [[2026-09-28-mnt-226-relay-state-log]] — MNT-226: Relay state log
-- Related: [[2026-09-29-relay-log-consumer-fixes]] — Relay log consumer — review and fixes
+- Related: [MNT-226: Relay state log](/pages/2026-09-28-mnt-226-relay-state-log.md)
+- Related: [Relay log consumer — review and fixes](/pages/2026-09-29-relay-log-consumer-fixes.md)
 
-- Related: [[2026-09-11-add-related-relay-field]]
+- Related: [Add self-referential related_relay field to Relay](/pages/2026-09-11-add-related-relay-field.md)

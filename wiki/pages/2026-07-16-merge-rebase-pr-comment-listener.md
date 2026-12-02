@@ -1,16 +1,15 @@
 ---
 title: PR merge/rebase comment listener marks as read despite errors
-date: 2026-07-16
+generated: {by: demetra, at: '2026-08-24T00:00:00Z'}
+description: This page documents an external merge/rebase PR comment listener that marked notifications as read despite errors or empty results, with no fix implemented, and later verification confirmed that no such listener exists in odin, so the page was retained only for reference.
 type: debug
-status: reference
+status: stable
 session_id: ses_0936c0b3bffeYCA4iZd2LjmKSn
 services: []
 branch: master
 tickets: []
 tags: [github, pr, notifications, merge, rebase]
-related:
-  - 2026-07-16-github-pr-webhooks-search.md
-  - 2026-07-16-merge-rebase-pr-comment-handlers.md
+related: [2026-07-16-github-pr-webhooks-search.md, 2026-07-16-merge-rebase-pr-comment-handlers.md]
 ---
 
 # PR merge/rebase comment listener marks as read despite errors
@@ -49,5 +48,5 @@ Not implemented. The fix should gate the `mark_as_read` call behind a success co
 
 ## References
 
-- Related: [[2026-07-16-github-pr-webhooks-search]]
-- Related: [[2026-07-16-merge-rebase-pr-comment-handlers]]
+- Related: [Codebase search — GitHub/PR webhooks and notifications](/pages/2026-07-16-github-pr-webhooks-search.md)
+- Related: [Merge/Rebase PR Comment Handlers — Not Found](/pages/2026-07-16-merge-rebase-pr-comment-handlers.md)

@@ -1,16 +1,15 @@
 ---
 title: Codebase search — GitHub/PR webhooks and notifications
-date: 2026-07-16
+generated: {by: demetra, at: '2026-07-16T00:00:00Z'}
+description: An exhaustive search of the Odin codebase found no GitHub/PR webhook handlers, PR comment or merge/rebase processing, or notification read-state tracking, so these features would need to be built from scratch.
 type: investigation
-status: reference
+status: stable
 session_id: ses_0936b80f5ffeNAX9ALvMs62C4H
 services: []
 branch: master
 tickets: []
 tags: [github, webhooks, notifications, search]
-related:
-  - 2026-07-16-merge-rebase-pr-comment-handlers.md
-  - 2026-07-16-merge-rebase-pr-comment-listener.md
+related: [2026-07-16-merge-rebase-pr-comment-handlers.md, 2026-07-16-merge-rebase-pr-comment-listener.md]
 ---
 
 # Codebase search — GitHub/PR webhooks and notifications
@@ -49,6 +48,6 @@ The project (Odin — IoT dashboard for sensor management/weather/home-automatio
 
 ## References
 
-- Related: [[2026-07-16-merge-rebase-pr-comment-handlers]] — sibling investigations from a related session
-- Related: [[2026-07-16-merge-rebase-pr-comment-listener]] — sibling investigations from a related session
+- Related: [Merge/Rebase PR Comment Handlers — Not Found](/pages/2026-07-16-merge-rebase-pr-comment-handlers.md) — sibling investigations from a related session
+- Related: [PR merge/rebase comment listener marks as read despite errors](/pages/2026-07-16-merge-rebase-pr-comment-listener.md) — sibling investigations from a related session
 - External: None
