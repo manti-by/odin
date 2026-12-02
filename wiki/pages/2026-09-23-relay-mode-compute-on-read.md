@@ -1,6 +1,6 @@
 ---
 title: Relay mode computed on read
-generated: {by: demetra, at: '2026-09-23T00:00:00Z'}
+generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
 description: Stale persisted Relay mode values that caused servos sharing a pump to show inconsistent dashboard modes were resolved by adding a non-persisting target-state helper on the Relay model and computing mode and target state on read in both the CRUD and dashboard serializers, aligning live API responses with all 327 tests and checks passing while leaving database column drift and pump-state lag as follow-ups.
 type: implementation
 status: stable

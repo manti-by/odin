@@ -1,6 +1,6 @@
 ---
 title: 'MNT-206: Boiler mode controller'
-generated: {by: demetra, at: '2026-09-17T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
 description: MNT-206 refactored the monolithic boiler service into a modular package and implemented BoilerModeService to determine target boiler modes from aggregated pump states and outside temperature, resolving the ticket while deferring mode application and test updates to later follow-ups.
 type: implementation
 status: stable

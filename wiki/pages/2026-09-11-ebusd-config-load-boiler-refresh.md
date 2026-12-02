@@ -1,6 +1,6 @@
 ---
 title: ebusd lost its device config (boiler reads all failed) + refresh timer disabled
-generated: {by: demetra, at: '2026-09-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
 description: Diagnosing why boiler status reads failed while writes still worked revealed an outbound HTTPS failure in ebusd that prevented Vaillant device configs from loading alongside a disabled systemd refresh timer, and restarting ebusd with startup scanning pinned to address 08 plus enabling boiler-refresh.timer restored all 230 device messages, live boiler readings, and 60-second override refreshes.
 type: debug
 status: stable

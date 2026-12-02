@@ -1,6 +1,6 @@
 ---
 title: PR merge/rebase comment listener marks as read despite errors
-generated: {by: demetra, at: '2026-07-16T00:00:00Z'}
+generated: {by: demetra, at: '2026-08-24T00:00:00Z'}
 description: This page documents an external merge/rebase PR comment listener that marked notifications as read despite errors or empty results, with no fix implemented, and later verification confirmed that no such listener exists in odin, so the page was retained only for reference.
 type: debug
 status: stable

@@ -1,6 +1,6 @@
 ---
 title: 'CH-9: Boiler logging'
-generated: {by: demetra, at: '2026-11-10T00:00:00Z'}
+generated: {by: demetra, at: '2026-11-25T00:00:00Z'}
 description: Ticket CH-9 implemented hourly boiler mode and setpoint logging via a BoilerLog model, shared state helper, logging service, management command, and RQ-backed scheduler job later updated with live eBus fallback, JSON status context, and Django admin support, passing all 646 Odin tests, 226 MCP tests, and quality checks.
 type: implementation
 status: stable

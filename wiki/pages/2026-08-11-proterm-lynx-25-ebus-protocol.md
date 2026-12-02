@@ -1,6 +1,6 @@
 ---
 title: Proterm Lynx 25 eBus Protocol Investigation
-generated: {by: demetra, at: '2026-08-18T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-11T00:00:00Z'}
 description: This page investigates the eBus protocol for the Proterm Lynx 25 boiler via ebusd and an ICAR adapter, concluding that initial write rejections were caused by malformed B510 SetMode frames rather than controller pairing requirements and establishing full remote mode and setpoint control using properly framed active-write definitions, flock-synchronized state management, and a periodic refresh timer.
 type: investigation
 status: stable

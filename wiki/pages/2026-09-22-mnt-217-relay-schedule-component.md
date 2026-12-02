@@ -1,6 +1,6 @@
 ---
 title: 'MNT-217: Relay schedule component'
-generated: {by: demetra, at: '2026-09-22T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
 description: MNT-217 added a React modal for managing relay schedules and updated the relay API with schedule-aware context serialization and period overlap validation, resulting in a complete, tested schedule management feature with no remaining follow-ups.
 type: implementation
 status: stable

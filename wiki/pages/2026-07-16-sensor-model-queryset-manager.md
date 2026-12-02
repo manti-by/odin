@@ -1,6 +1,6 @@
 ---
 title: Sensor Model QuerySet and Manager Investigation
-generated: {by: demetra, at: '2026-07-16T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
 description: This investigation documents the Sensor model, its queryset filters and manager proxies, and latest-log-per-sensor querying, finding no code changes or follow-ups were needed while noting that later work converted relations to foreign keys, denormalized readings, and replaced the original current() subquery with PostgreSQL DISTINCT ON.
 type: investigation
 status: stable

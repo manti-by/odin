@@ -520,6 +520,8 @@ class TestSensorsAPI:
   `stable`, `open`/`in-progress` map to `draft`).
 - Cross-links are standard markdown with the target page title and a bundle-relative path:
   `[Title](/pages/<slug>.md)`. Do not use `[[wikilinks]]`; mirror linked filenames in `related`.
+  `/pages/...` is relative to the `wiki/pages/` bundle root, so GitHub's repository view does not
+  resolve these inline links; browse on GitHub through `INDEX.md`, whose entries use `pages/...`.
 - `wiki/INDEX.md` is the catalog and declares `okf_version: '0.2'`; `README.md`, `TEMPLATE.md` and
   `QUESTIONS.md` document the schema. New pages follow `wiki/TEMPLATE.md`.
 

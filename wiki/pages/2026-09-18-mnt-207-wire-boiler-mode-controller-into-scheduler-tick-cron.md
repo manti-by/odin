@@ -1,6 +1,6 @@
 ---
 title: 'MNT-207: Wire boiler mode controller into scheduler tick / cron'
-generated: {by: demetra, at: '2026-09-18T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
 description: MNT-207 implemented BoilerModeController with a testable wrapper and wired it into APScheduler as a DST-safe five-minute interval job, though the scheduled job was later commented out pending MNT-216 while leaving the controller service intact.
 type: implementation
 status: stable

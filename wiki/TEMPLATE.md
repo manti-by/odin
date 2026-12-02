@@ -1,11 +1,16 @@
 ---
 title: Wiki page template
-generated: {by: demetra, at: '2026-11-30T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-02T00:00:00Z'}
 description: This is an uncompleted stable wiki template that defines metadata and section conventions for debug, investigation, code-review, and implementation records, with no session findings or outcome.
 type: Template
 status: stable
 tags: [wiki, template]
 ---
+
+To create a page, copy the fenced `yaml` block below into `pages/YYYY-MM-DD-<topic>.md`, delete the
+opening and closing fence lines, replace every placeholder, and then copy the body sections. Do not
+copy this file's own frontmatter: it identifies the template (`type: Template`), not a concept page,
+and a concept page keeps one of the `debug` / `investigation` / `code-review` / `implementation` types.
 
 ```yaml
 ---

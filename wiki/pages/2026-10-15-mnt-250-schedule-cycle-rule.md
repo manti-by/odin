@@ -1,6 +1,6 @@
 ---
 title: MNT-250 spec review — schedule cycle rule
-generated: {by: demetra, at: '2026-10-15T00:00:00Z'}
+generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
 description: This page reviews and resolves the contradictory MNT-250 specification and documents implementing a schedule-branch cycle mode that turns pumps on and opens servos for 30 minutes every two hours without altering midseason behavior, complete with a migration, updated tests, and documentation verified by 666 passing tests while remaining uncommitted on its feature branch pending a commit and pull request.
 type: investigation
 status: stable

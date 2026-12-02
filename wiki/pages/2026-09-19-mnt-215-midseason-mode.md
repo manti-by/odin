@@ -1,6 +1,6 @@
 ---
 title: 'MNT-215: Midseason mode'
-generated: {by: demetra, at: '2026-09-19T00:00:00Z'}
+generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
 description: This page documents the MNT-215 implementation of midseason relay mode, configuring pumps to cycle during daytime hours while keeping servos unconditionally open, removing the ignored relay state, and switching test settings to MD5 password hashing, resulting in all 58 relay tests passing and full suite runtime dropping from 82 seconds to 4 seconds.
 type: implementation
 status: stable

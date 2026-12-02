@@ -1,6 +1,6 @@
 ---
 title: Sensor relation FKs and denormalized readings
-generated: {by: demetra, at: '2026-09-24T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
 description: The sensor refactor replaced free-form sensor, relay, and linked-sensor string identifiers with nullable foreign keys, denormalized calibrated temperature and humidity readings onto the Sensor model during ingestion while preserving the API contract, and completed across migrations 0016 through 0022 with 367 passing tests, leaving pre-existing rows to populate their cached readings on the next ingest.
 type: implementation
 status: stable

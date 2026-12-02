@@ -1,6 +1,6 @@
 ---
 title: Merge/Rebase PR Comment Handlers — Not Found
-generated: {by: demetra, at: '2026-07-16T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
 description: An exhaustive search found no existing GitHub PR merge/rebase comment handlers, webhook processing, or notification read-state tracking, so any GitHub PR/webhook integration must be built from scratch while current WebPush notifications remain fire-and-forget without read status.
 type: investigation
 status: stable

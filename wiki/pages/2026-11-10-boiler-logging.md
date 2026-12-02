@@ -1,6 +1,6 @@
 ---
 title: Boiler logging — hourly mode and setpoint snapshots
-generated: {by: demetra, at: '2026-11-10T00:00:00Z'}
+generated: {by: demetra, at: '2026-11-25T00:00:00Z'}
 description: CH-9 implemented hourly BoilerLog snapshots of boiler mode and setpoints via RQ and was later enhanced with live eBus setpoint fallbacks, a full JSON eBus status context, Django admin registration, and deletion of 44 historical NULL rows, with all 646 tests as well as lint, formatting, and type checks passing.
 type: implementation
 status: stable

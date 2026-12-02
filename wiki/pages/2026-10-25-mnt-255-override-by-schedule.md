@@ -1,6 +1,6 @@
 ---
 title: 'MNT-255: Override by schedule'
-generated: {by: demetra, at: '2026-10-25T00:00:00Z'}
+generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
 description: This implementation page documents adding time-based relay override schedules with a new OVERRIDE mode, API validation, physical manual state handling, and antifreeze fail-safe precedence for pumps, servos, and valves, resulting in a merged feature verified by 210 relay tests and all 539 Odin tests passing on PostgreSQL.
 type: implementation
 status: stable

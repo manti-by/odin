@@ -1,6 +1,6 @@
 ---
 title: Add self-referential related_relay field to Relay
-generated: {by: demetra, at: '2026-09-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
 description: A nullable self-referential related_relay foreign key, database migration, and Django admin field were added to the Relay model to link servos to their controlling pumps without regressions, with follow-up pump-state logic and pre-existing test WIP later resolved while optional API exposure remains unimplemented.
 type: implementation
 status: stable

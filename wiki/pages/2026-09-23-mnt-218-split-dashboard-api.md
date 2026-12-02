@@ -1,6 +1,6 @@
 ---
 title: 'MNT-218: Split dashboard API'
-generated: {by: demetra, at: '2026-09-23T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
 description: MNT-218 split the monolithic core dashboard API into smaller Django-model-grouped endpoints and updated the React frontend to use dedicated per-tile API clients and polling hooks, resolving the issue with a more modular architecture and no follow-ups.
 type: implementation
 status: stable

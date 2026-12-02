@@ -1,6 +1,6 @@
 ---
 title: Relay log consumer — review and fixes
-generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+generated: {by: demetra, at: '2026-10-16T00:00:00Z'}
 description: A review of moving relay-log creation into the Redis consumer identified six issues, five of which were resolved through state validation, corrected user attribution and system-user fallback, dead-code and docstring cleanup, and test updates while preserving the intended asynchronous admin logging behavior, resulting in 391 passing tests with Ruff and ty checks clean.
 type: implementation
 status: stable

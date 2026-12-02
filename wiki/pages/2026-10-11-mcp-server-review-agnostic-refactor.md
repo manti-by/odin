@@ -1,6 +1,6 @@
 ---
 title: MCP server review and project-agnostic refactor
-generated: {by: demetra, at: '2026-10-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-11-26T00:00:00Z'}
 description: 'This page documents the review and project-agnostic refactor of Odin''s MCP server, fixing critical path, docstring search, caching, validation, security, and log-handling bugs alongside wiki and AGENTS.md updates, resulting in all eight PR #41 review threads being resolved with 621 tests and all quality checks passing.'
 type: code-review
 status: stable

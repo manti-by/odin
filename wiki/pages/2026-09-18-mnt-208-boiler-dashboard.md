@@ -1,6 +1,6 @@
 ---
 title: 'MNT-208: Boiler dashboard'
-generated: {by: demetra, at: '2026-09-18T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-27T00:00:00Z'}
 description: MNT-208 implemented a boiler dashboard tile backed by a new GET /api/v1/boiler/status/ endpoint to display boiler mode, override state, target temperature, and the weekly boil schedule, and stabilized it with review fixes for boil-window timing and polling error alerts.
 type: implementation
 status: stable

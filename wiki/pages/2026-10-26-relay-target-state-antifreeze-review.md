@@ -1,6 +1,6 @@
 ---
 title: RelayTargetStateService review — antifreeze fail-safe and rule order
-generated: {by: demetra, at: '2026-10-26T00:00:00Z'}
+generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
 description: This page documents a code review of a draft rewrite of RelayTargetStateService for the antifreeze fail-safe and rule ordering, detailing how the flawed implementation was corrected with a separate weather mode enum, a shared two-hour weather freshness check, restored manual controls across all relay types, and updated documentation and tests resulting in 539 passing odin tests.
 type: code-review
 status: stable

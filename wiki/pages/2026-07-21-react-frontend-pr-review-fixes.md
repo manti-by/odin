@@ -1,6 +1,6 @@
 ---
 title: React frontend PR review — apply CodeRabbit + coding-guideline fixes
-generated: {by: demetra, at: '2026-07-21T00:00:00Z'}
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
 description: 'This page documents the review fixes applied to React frontend PR #14, including backend refactors, frontend bug fixes, test improvements, and CI integration, resulting in 236 passing backend tests and clean lint, type-check, and build results.'
 type: implementation
 status: stable

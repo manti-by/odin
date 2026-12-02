@@ -1,6 +1,6 @@
 ---
 title: 'ESP8266 relay indicators: SVG icons + mode tooltip'
-generated: {by: demetra, at: '2026-09-21T00:00:00Z'}
+generated: {by: demetra, at: '2026-10-16T00:00:00Z'}
 description: Redesigned the ESP8266 dashboard tile relay indicators to use SVG icons for ON/OFF states, grey and red dots for IGNORED/UNKNOWN modes, and a tooltip in place of the one-letter mode block, with all frontend checks and dashboard tests passing and later commits removing the IGNORED state and flipping the ON/OFF icon mapping.
 type: implementation
 status: stable

@@ -1,6 +1,6 @@
 ---
 title: Midseason pump cadence — 30 minutes every 2 hours
-generated: {by: demetra, at: '2026-10-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
 description: The midseason pump cadence in RelayTargetStateService was changed from one hour every three hours to thirty minutes every two hours during daytime while preserving the night guard and servo behavior, with relay tests and documentation updated and all 98 tests passing.
 type: implementation
 status: stable

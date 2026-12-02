@@ -1,6 +1,6 @@
 ---
 title: odin Wiki — Index
-generated: {by: demetra, at: '2026-11-30T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-02T00:00:00Z'}
 description: The Odin Wiki Index is a stable, newest-first and topic-organized catalog consolidating the findings and outcomes of project investigations, implementations, and fixes across relays, boilers, the dashboard, sensors, CI, MCP tooling, and video.
 type: Index
 status: stable
