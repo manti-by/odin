@@ -21,6 +21,9 @@ It uses Django 6 with Django REST Framework, PostgreSQL, Redis, and modern Pytho
   the read API in `./odin/api/v1/video/` serves metadata and answers `stream/` / `trailer/` with
   `X-Accel-Redirect` for nginx
 - Tests in `./odin/tests/`
+- Project wiki (OKF v0.2) in `./wiki/pages/` — one concept page per session with OKF frontmatter;
+  `./wiki/README.md`, `./wiki/TEMPLATE.md`, `./wiki/INDEX.md` and `./wiki/QUESTIONS.md` carry
+  their own OKF frontmatter. See the Wiki section below.
 - Standalone MCP server in `./mcp_server/` — bearer-token-authenticated Streamable HTTP server (network
   by default, `--transport stdio` for local use) exposing read tools over the database, source
   docstrings, the wiki and the log directory. Project-specific values (roots, server name, Django
@@ -505,6 +508,20 @@ class TestSensorsAPI:
 - Use Factory Boy (via `pytest-factoryboy`) for creating test instances
 - Use meaningful default values in factories
 - Test with different data variations
+
+## Wiki (OKF v0.2)
+
+- `wiki/pages/` is one OKF v0.2 bundle. Every `.md` under `wiki/` carries YAML frontmatter with a
+  non-empty `type`; concept pages also set `title`, `generated`, `description`, `type`, `status`,
+  `session_id`, `services`, `branch`, `tickets`, `tags`, `related`.
+- `generated` is `{ by: demetra, at: <ISO 8601 UTC> }` and replaces the old `date` field; it marks
+  the page's last meaningful change. `description` is one sentence regenerated from the page body.
+- `status` is one of OKF's `draft`, `stable`, `deprecated` (legacy `resolved`/`reference` map to
+  `stable`, `open`/`in-progress` map to `draft`).
+- Cross-links are standard markdown with the target page title and a bundle-relative path:
+  `[Title](/pages/<slug>.md)`. Do not use `[[wikilinks]]`; mirror linked filenames in `related`.
+- `wiki/INDEX.md` is the catalog and declares `okf_version: '0.2'`; `README.md`, `TEMPLATE.md` and
+  `QUESTIONS.md` document the schema. New pages follow `wiki/TEMPLATE.md`.
 
 ## Logging and Error Handling
 

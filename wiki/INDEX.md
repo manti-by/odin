@@ -1,3 +1,13 @@
+---
+title: odin Wiki — Index
+generated: {by: demetra, at: '2026-11-30T00:00:00Z'}
+description: The Odin Wiki Index is a stable, newest-first and topic-organized catalog consolidating the findings and outcomes of project investigations, implementations, and fixes across relays, boilers, the dashboard, sensors, CI, MCP tooling, and video.
+type: Index
+status: stable
+tags: [wiki, index]
+okf_version: '0.2'
+---
+
 # odin Wiki — Index
 
 Session knowledge base for the odin project - one Markdown page per debugging
@@ -8,6 +18,8 @@ by the plugin.
 ## Pages
 
 _Newest first._
+
+- [OKF v0.2 wiki validation](pages/2026-12-01-okf-wiki-validation.md) — Migrated the wiki to OKF v0.2: generated/description frontmatter, normalized statuses, titled markdown links, and updated MCP reader, tests, docs and AGENTS.md (2026-12-01)
 
 - [MNT-254: Spin up MCP server in a local network](pages/2026-11-26-mnt-254-mcp-network-server.md) — Implementation of MNT-254: Spin up MCP server in a local network (2026-11-27)
 

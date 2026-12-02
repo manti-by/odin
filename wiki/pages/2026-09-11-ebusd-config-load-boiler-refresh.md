@@ -1,8 +1,9 @@
 ---
 title: ebusd lost its device config (boiler reads all failed) + refresh timer disabled
-date: 2026-09-11
+generated: {by: demetra, at: '2026-09-11T00:00:00Z'}
+description: Diagnosing why boiler status reads failed while writes still worked revealed an outbound HTTPS failure in ebusd that prevented Vaillant device configs from loading alongside a disabled systemd refresh timer, and restarting ebusd with startup scanning pinned to address 08 plus enabling boiler-refresh.timer restored all 230 device messages, live boiler readings, and 60-second override refreshes.
 type: debug
-status: resolved
+status: stable
 session_id: ses_ebusd_config_refresh_2026_09_11
 services: [ebusd, boiler]
 branch: master
@@ -220,13 +221,13 @@ If `messages` is back down to ~12–13, the daemon lost its config again → `su
 
 ## References
 
-- Related: [[2026-08-11-proterm-lynx-25-ebus-protocol]]
-- Related: [[2026-09-17-mnt-206-boiler-mode-controller]]
+- Related: [Proterm Lynx 25 eBus Protocol Investigation](/pages/2026-08-11-proterm-lynx-25-ebus-protocol.md)
+- Related: [MNT-206: Boiler mode controller](/pages/2026-09-17-mnt-206-boiler-mode-controller.md)
 - Code: `odin/apps/boiler/services.py` (`SETMODE_DEF` line 29, `refresh()` line 132, `_write()` line 186),
   `odin/apps/boiler/management/commands/boiler_set.py` (> **Note 2026-09-29 (Consistency Agent):**
   paths are historical — MNT-206 split the monolith into the `odin/apps/boiler/services/` package
   and renamed `BoilerService` → `BoilerStatusService`; see
-  [[2026-09-17-mnt-206-boiler-mode-controller]]. The `6364` vs `~230` message counts above are also
+  [MNT-206: Boiler mode controller](/pages/2026-09-17-mnt-206-boiler-mode-controller.md). The `6364` vs `~230` message counts above are also
   consistent, not conflicting: 6364 is the `--checkconfig` full-library scan, ~230 is what the
   running daemon loads for device 08.)
 - System: `/etc/default/ebusd`, `/var/log/ebusd.log`, `boiler-refresh.timer` / `boiler-refresh.service`

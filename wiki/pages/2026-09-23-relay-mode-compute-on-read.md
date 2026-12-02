@@ -1,19 +1,17 @@
 ---
 title: Relay mode computed on read
-date: 2026-09-23
+generated: {by: demetra, at: '2026-09-23T00:00:00Z'}
+description: Stale persisted Relay mode values that caused servos sharing a pump to show inconsistent dashboard modes were resolved by adding a non-persisting target-state helper on the Relay model and computing mode and target state on read in both the CRUD and dashboard serializers, aligning live API responses with all 327 tests and checks passing while leaving database column drift and pump-state lag as follow-ups.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f36363e46ffe9xrDG6f28XcHL8
 services: [api, relays]
 branch: master
 tickets: []
 tags: [relays, mode, api, dashboard, serializers]
-related: [2026-09-11-add-related-relay-field.md, 2026-09-18-relay-state-mode-refactor.md,
-  2026-09-19-mnt-215-midseason-mode.md, 2026-09-21-esp8266-indicator-icons.md,
-  2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-28-mnt-226-relay-state-log.md,
-  2026-09-29-relay-log-consumer-fixes.md, 2026-10-11-midseason-pump-cadence-30min.md,
-  2026-10-15-mnt-250-schedule-cycle-rule.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md]
+related: [2026-09-11-add-related-relay-field.md, 2026-09-18-relay-state-mode-refactor.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-21-esp8266-indicator-icons.md, 2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-28-mnt-226-relay-state-log.md, 2026-09-29-relay-log-consumer-fixes.md, 2026-10-11-midseason-pump-cadence-30min.md, 2026-10-15-mnt-250-schedule-cycle-rule.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md]
 ---
+
 # Relay mode computed on read
 
 ## TL;DR
@@ -114,7 +112,7 @@ class RelaySerializer(BaseSerializer):
 
 > **Note 2026-09-25 (Consistency Agent):** `DashboardRelaySerializer` now lives in
 > `odin/api/v1/sensors/serializers.py`. It moved when MNT-218 split the dashboard API and removed
-> the aggregate `core/dashboard/` endpoint (see [[2026-09-23-mnt-218-split-dashboard-api]]); the
+> the aggregate `core/dashboard/` endpoint (see [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md)); the
 > serializer shape described below is unchanged.
 
 This is the path the SPA tile actually reads (`DashboardSensorSerializer.get_relay`). Its
@@ -140,7 +138,7 @@ class DashboardRelaySerializer(serializers.Serializer):
   stored `MIDSEASON` and an OFF related pump returns `IGNORED`.
 - `odin/tests/views/test_dashboard.py::test_dashboard__relay_mode_computed_on_read` — same
   scenario through `DashboardRelaySerializer`. (> **Note 2026-09-29 (Consistency Agent):** this file
-  was deleted later the same day by [[2026-09-23-mnt-218-split-dashboard-api]]; the equivalent
+  was deleted later the same day by [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md); the equivalent
   coverage now lives in
   `odin/tests/api/test_sensors_dashboard.py::test_ds18b20_dashboard__relay_mode_computed_on_read`.)
 - `ruff check`, `ruff format --check`, `ty check`, `pre-commit`, and the full suite are green:
@@ -161,12 +159,12 @@ SERVO-HL  stored mode=IGNORED   | RelaySerializer=MIDSEASON | Dashboard=MIDSEASO
 >
 > **Note 2026-10-16 (Consistency Agent):** the mode set has grown since this page. `RelayMode` now also
 > has `CYCLE`, returned by the schedule branch's 30-minutes-every-2-hours rule
-> ([[2026-10-15-mnt-250-schedule-cycle-rule]]). Any page listing "the modes" is missing it.
+> ([MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md)). Any page listing "the modes" is missing it.
 >
 > **Note 2026-10-22 (Consistency Agent):** the line refs above moved again when MNT-253 extracted the
 > weather bands into a shared `RelayTargetStateService.get_weather_mode()` (`services.py:101`). The
 > related-pump-off servo branch is now `services.py:160-162` and the midseason `(OFF, MIDSEASON)`
-> branch is `services.py:164-166` — see [[2026-10-22-mnt-253-midseason-humidity-wind-research]].
+> branch is `services.py:164-166` — see [MNT-253 — Midseason humidity & wind research](/pages/2026-10-22-mnt-253-midseason-humidity-wind-research.md).
 
 ---
 
@@ -182,12 +180,12 @@ SERVO-HL  stored mode=IGNORED   | RelaySerializer=MIDSEASON | Dashboard=MIDSEASO
 
 ## References
 
-- Related: [[2026-09-11-add-related-relay-field]] — Add self-referential related_relay field to Relay
-- Related: [[2026-09-28-mnt-226-relay-state-log]] — MNT-226: Relay state log
-- Related: [[2026-09-29-relay-log-consumer-fixes]] — Relay log consumer — review and fixes
-- Related: [[2026-10-11-midseason-pump-cadence-30min]] — Midseason pump cadence — 30 minutes every 2 hours
+- Related: [Add self-referential related_relay field to Relay](/pages/2026-09-11-add-related-relay-field.md)
+- Related: [MNT-226: Relay state log](/pages/2026-09-28-mnt-226-relay-state-log.md)
+- Related: [Relay log consumer — review and fixes](/pages/2026-09-29-relay-log-consumer-fixes.md)
+- Related: [Midseason pump cadence — 30 minutes every 2 hours](/pages/2026-10-11-midseason-pump-cadence-30min.md)
 
-- Related: [[2026-09-19-mnt-215-midseason-mode]]
-- Related: [[2026-09-18-relay-state-mode-refactor]]
-- Related: [[2026-09-21-esp8266-indicator-icons]]
-- Related: [[2026-09-23-mnt-218-split-dashboard-api]]
+- Related: [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md)
+- Related: [Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md)
+- Related: [ESP8266 relay indicators: SVG icons + mode tooltip](/pages/2026-09-21-esp8266-indicator-icons.md)
+- Related: [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md)

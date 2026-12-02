@@ -1,16 +1,17 @@
 ---
-title: "Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug"
-date: 2026-08-24
+title: 'Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug'
+generated: {by: demetra, at: '2026-08-24T00:00:00Z'}
+description: A debugging session updated project documentation for the React SPA migration and resolved two local development bugs where Vite redirected the root path to /static/ and React 18 StrictMode left dashboard tiles stuck loading, fixing both by scoping the Vite static base path to production, restoring the local Django proxy, and removing a broken mount-tracking ref in favor of fetch staleness checks so all tiles render live data in development.
 type: debug
-status: resolved
+status: stable
 session_id: ses_opencode_2026-08-24-react-spa-dev
 services: [frontend, core]
 branch: master
 tickets: []
 tags: [react, vite, strictmode, dev-server, dashboard, typescript]
-related: [2026-07-21-react-frontend-pr-review-fixes.md, 2026-09-23-mnt-218-split-dashboard-api.md,
-  2026-09-24-silk-route-spa-catchall-shadow.md]
+related: [2026-07-21-react-frontend-pr-review-fixes.md, 2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-24-silk-route-spa-catchall-shadow.md]
 ---
+
 # Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug
 
 ## TL;DR
@@ -26,7 +27,7 @@ the bug only fires under StrictMode's double-invocation, which is dev-only.
 
 > **Note 2026-09-25 (Consistency Agent):** the hook was renamed `useDashboardData.ts` →
 > `usePollingData.ts` and the aggregate `/api/v1/core/dashboard/` endpoint was removed by
-> [[2026-09-23-mnt-218-split-dashboard-api]]; each tile now polls its own endpoint. The
+> [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md); each tile now polls its own endpoint. The
 > `formatTrafficValue` TS6133 follow-up is also resolved (the symbol no longer exists). The
 > StrictMode and Vite `base` fixes remain in effect.
 
@@ -225,8 +226,8 @@ export default defineConfig(({ mode }) => ({
 
 ## References
 
-- Related: [[2026-07-21-react-frontend-pr-review-fixes]] — React frontend PR review — apply CodeRabbit + coding-guideline fixes
-- Related: [[2026-09-23-mnt-218-split-dashboard-api]] — replaced the `useDashboardData` hook this page debugged
-- Related: [[2026-09-24-silk-route-spa-catchall-shadow]] — Silk profiler unreachable — SPA catch-all shadows /silk/
+- Related: [React frontend PR review — apply CodeRabbit + coding-guideline fixes](/pages/2026-07-21-react-frontend-pr-review-fixes.md)
+- Related: [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md) — replaced the `useDashboardData` hook this page debugged
+- Related: [Silk profiler unreachable — SPA catch-all shadows /silk/](/pages/2026-09-24-silk-route-spa-catchall-shadow.md)
 - External: [facebook/react#26315 — `useRef` cleanup in StrictMode refers to second ref twice](https://github.com/facebook/react/issues/26315)
 - External: [React docs — `<StrictMode>` / Fixing bugs found by re-running Effects in development](https://react.dev/reference/react/StrictMode)

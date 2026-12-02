@@ -1,18 +1,17 @@
 ---
 title: 'MNT-226: Relay state log'
-date: '2026-09-28'
+generated: {by: demetra, at: '2026-09-28T00:00:00Z'}
+description: MNT-226 implemented a RelayLog model and RelayLogService to record relay state, mode, force-state, and context changes across the API, admin, and Redis consumer, completing the feature with a migration, passing tests, and documentation while later reviews noted potential drift between logged stored modes and live-computed API modes.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f16739d48ffen6HyahSVMY3X25
-services: [views, admin, 0010_relaylog, models, services, test_sensors_dashboard,
-  test_consumer, test_relays, test_relay_log, pyproject, uv, INDEX, 2026-09-28-mnt-226-relay-state-log]
+services: [views, admin, 0010_relaylog, models, services, test_sensors_dashboard, test_consumer, test_relays, test_relay_log, pyproject, uv, INDEX, 2026-09-28-mnt-226-relay-state-log]
 branch: mnt-226-relay-state-log
 tickets: [MNT-226]
 tags: [wiki, feature, backend]
-related: [2026-09-11-relay-state-redis-consumer.md, 2026-09-18-relay-state-mode-refactor.md,
-  2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md,
-  2026-09-29-relay-log-consumer-fixes.md, 2026-10-15-mnt-250-schedule-cycle-rule.md]
+related: [2026-09-11-relay-state-redis-consumer.md, 2026-09-18-relay-state-mode-refactor.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-09-29-relay-log-consumer-fixes.md, 2026-10-15-mnt-250-schedule-cycle-rule.md]
 ---
+
 # MNT-226: Relay state log
 
 ## TL;DR
@@ -23,13 +22,13 @@ The relay state log feature has been implemented, allowing for the tracking of c
 
 ## Overview
 
-A new RelayLog model has been added to odin/apps/relays/models.py to store changes to relay state, mode, and force state. The RelayLogService class in odin/apps/relays/services.py creates a new RelayLog entry when any tracked field changes. Explicit calls to the RelayLogService have been added in various locations, including odin/api/v1/relays/views.py and odin/apps/relays/admin.py. Tests have been added to odin/tests/services/test_relay_log.py to cover the new functionality. This builds on the relay state/mode column refactor ([[2026-09-18-relay-state-mode-refactor]]), the compute-on-read change ([[2026-09-23-relay-mode-compute-on-read]]), and the Redis consumer ([[2026-09-11-relay-state-redis-consumer]]).
+A new RelayLog model has been added to odin/apps/relays/models.py to store changes to relay state, mode, and force state. The RelayLogService class in odin/apps/relays/services.py creates a new RelayLog entry when any tracked field changes. Explicit calls to the RelayLogService have been added in various locations, including odin/api/v1/relays/views.py and odin/apps/relays/admin.py. Tests have been added to odin/tests/services/test_relay_log.py to cover the new functionality. This builds on the relay state/mode column refactor ([Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md)), the compute-on-read change ([Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)), and the Redis consumer ([Relay state sync — admin refresh and Redis consumer](/pages/2026-09-11-relay-state-redis-consumer.md)).
 
 > **Note 2026-09-29 (Consistency Agent):** `RelayLogService.snapshot()` logs the **stored** `mode`
 > column (`getattr(relay, "mode")` in `odin/apps/relays/services.py:28`), recomputed on write via
 > `RelayTargetStateService` in `odin/api/v1/relays/views.py:68` — not the live-computed read value
 > from `Relay.get_target_state()`. The logged mode and the API-served mode can therefore differ
-> between writes; see the cosmetic-drift follow-up in [[2026-09-23-relay-mode-compute-on-read]].
+> between writes; see the cosmetic-drift follow-up in [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md).
 
 ## Changed files
 
@@ -88,7 +87,7 @@ Create a new `RelayLog` model in `odin/apps/relays/models.py` with the following
 - `old_state`, `new_state`: nullable CharField with `RelayState.choices`
 - `old_mode`, `new_mode`: nullable CharField with `RelayMode.choices`
   (> **Note 2026-10-16 (Consistency Agent):** `RelayMode` gained `CYCLE` on 2026-10-16
-  ([[2026-10-15-mnt-250-schedule-cycle-rule]]), which required migration
+  ([MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md)), which required migration
   `0011_alter_relay_mode_alter_relaylog_new_mode_and_more` — a third `AlterField` on top of the two
   above. Adding a mode to that enum is never just a model edit: it always means three migrations.)
 - `old_force_state`, `new_force_state`: nullable CharField with `RelayState.active_choices()`
@@ -102,7 +101,7 @@ Create a `RelayLogService` class in `odin/apps/relays/services.py` with a `log_c
 ### Step 3: Wire Explicit Calls
 
 > **Note 2026-10-22 (Consistency Agent):** the session text below was truncated mid-sentence.
-> Completed from the shipped code (see also [[2026-09-29-relay-log-consumer-fixes]]): snapshot the
+> Completed from the shipped code (see also [Relay log consumer — review and fixes](/pages/2026-09-29-relay-log-consumer-fixes.md)): snapshot the
 > relay with `RelayLogService.snapshot()` before a mutation, then call
 > `RelayLogService.log_change(before)` after persisting it — in the Redis consumer under
 > `RELAY_STATE_UPDATE` handling, in the relay API `perform_update`, and in `RelayAdmin.save_model`.
@@ -120,6 +119,6 @@ Create a `RelayLogService` class in `odin/apps/relays/services.py` with a `log_c
 
 ## References
 
-- Related: [[2026-09-22-mnt-217-relay-schedule-component]] — MNT-217: Relay schedule component
-- Related: [[2026-09-29-relay-log-consumer-fixes]] — Relay log consumer — review and fixes
+- Related: [MNT-217: Relay schedule component](/pages/2026-09-22-mnt-217-relay-schedule-component.md)
+- Related: [Relay log consumer — review and fixes](/pages/2026-09-29-relay-log-consumer-fixes.md)
 - External: https://linear.app/mnt/issue/MNT-226/relay-state-log

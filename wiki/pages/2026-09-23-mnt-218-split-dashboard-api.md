@@ -1,23 +1,17 @@
 ---
 title: 'MNT-218: Split dashboard API'
-date: '2026-09-23'
+generated: {by: demetra, at: '2026-09-23T00:00:00Z'}
+description: MNT-218 split the monolithic core dashboard API into smaller Django-model-grouped endpoints and updated the React frontend to use dedicated per-tile API clients and polling hooks, resolving the issue with a more modular architecture and no follow-ups.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f324459a3fferXCgTDgZMsnUOO
-services: [CurrencyTile, Ds18b20SensorsTile, Esp8266SensorsTile, SystemErrorsTile,
-  TargetTempModal, WeatherTile, useErrorLogs, useExchangeRates, usePollingData, useSensorsDashboard,
-  useSystemdStatus, useTraffic, useVoltage, useWeather, core, currency, dashboard,
-  electricity, logs, provider, sensors-dashboard, weather, DashboardPage, serializers,
-  urls, views, __init__, services, test_currency, test_logs, test_sensors_dashboard,
-  test_systemd, test_traffic, test_voltage, test_weather_current, test_context, test_dashboard,
-  test_index, pyproject, uv, .sessions, INDEX, 2026-09-23-mnt-218-split-dashboard-api]
+services: [CurrencyTile, Ds18b20SensorsTile, Esp8266SensorsTile, SystemErrorsTile, TargetTempModal, WeatherTile, useErrorLogs, useExchangeRates, usePollingData, useSensorsDashboard, useSystemdStatus, useTraffic, useVoltage, useWeather, core, currency, dashboard, electricity, logs, provider, sensors-dashboard, weather, DashboardPage, serializers, urls, views, __init__, services, test_currency, test_logs, test_sensors_dashboard, test_systemd, test_traffic, test_voltage, test_weather_current, test_context, test_dashboard, test_index, pyproject, uv, .sessions, INDEX, 2026-09-23-mnt-218-split-dashboard-api]
 branch: mnt-218-split-dashboard-api
 tickets: [MNT-218]
 tags: [wiki, feature, backend]
-related: [2026-07-17-mock-kafka-systemctl-in-tests.md, 2026-07-21-react-frontend-pr-review-fixes.md,
-  2026-08-24-react-spa-dev-mode-debug.md, 2026-09-18-mnt-208-boiler-dashboard.md,
-  2026-09-23-relay-mode-compute-on-read.md]
+related: [2026-07-17-mock-kafka-systemctl-in-tests.md, 2026-07-21-react-frontend-pr-review-fixes.md, 2026-08-24-react-spa-dev-mode-debug.md, 2026-09-18-mnt-208-boiler-dashboard.md, 2026-09-23-relay-mode-compute-on-read.md]
 ---
+
 # MNT-218: Split dashboard API
 
 ## TL;DR
@@ -266,9 +260,9 @@ The plan involves splitting the existing dashboard API into smaller APIs for eac
 
 ## References
 
-- Related: [[2026-07-17-mock-kafka-systemctl-in-tests]] — mocked the aggregate dashboard view removed here
-- Related: [[2026-07-21-react-frontend-pr-review-fixes]] — React frontend PR review — apply CodeRabbit + coding-guideline fixes
-- Related: [[2026-08-24-react-spa-dev-mode-debug]] — its `useDashboardData` hook was replaced by the per-tile polling this change introduced
-- Related: [[2026-09-18-mnt-208-boiler-dashboard]] — Boiler dashboard tile added against the aggregate endpoint
-- Related: [[2026-09-23-relay-mode-compute-on-read]] — Relay mode computed on read
+- Related: [Mock Kafka and systemctl in dashboard tests for CI](/pages/2026-07-17-mock-kafka-systemctl-in-tests.md) — mocked the aggregate dashboard view removed here
+- Related: [React frontend PR review — apply CodeRabbit + coding-guideline fixes](/pages/2026-07-21-react-frontend-pr-review-fixes.md)
+- Related: [Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug](/pages/2026-08-24-react-spa-dev-mode-debug.md) — its `useDashboardData` hook was replaced by the per-tile polling this change introduced
+- Related: [MNT-208: Boiler dashboard](/pages/2026-09-18-mnt-208-boiler-dashboard.md) — Boiler dashboard tile added against the aggregate endpoint
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
 - External: https://linear.app/mnt/issue/MNT-218/split-dashboard-api

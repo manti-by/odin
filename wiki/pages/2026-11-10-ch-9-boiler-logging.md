@@ -1,8 +1,9 @@
 ---
 title: 'CH-9: Boiler logging'
-date: '2026-11-10'
+generated: {by: demetra, at: '2026-11-10T00:00:00Z'}
+description: Ticket CH-9 implemented hourly boiler mode and setpoint logging via a BoilerLog model, shared state helper, logging service, management command, and RQ-backed scheduler job later updated with live eBus fallback, JSON status context, and Django admin support, passing all 646 Odin tests, 226 MCP tests, and quality checks.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_e391db859ffe3C5XRczuMAHjcQ
 services: [boiler, boiler-models, boiler-services, scheduler, rq, api-boiler, test_boiler_log]
 branch: ch-9-boiler-logging
@@ -23,7 +24,7 @@ APScheduler job that enqueues the callable on the RQ `default` queue. Full suite
 Updated 2026-11-25: the service now falls back to the live eBus setpoints shown on the dashboard when
 no override is active, stores the full eBus status dict in a JSON `context` (migration
 `0002_boilerlog_context`), `BoilerLog` has a Django admin page, and the 44 old NULL-only rows were
-deleted. See [[2026-11-10-boiler-logging]] for the current implementation.
+deleted. See [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) for the current implementation.
 
 ## Overview
 
@@ -251,7 +252,7 @@ def schedule_log_boiler_status():
 
 ## References
 
-- Related: [[2026-11-10-boiler-logging]] — the long-form step-by-step write-up of the same session
-- Related: [[2026-09-27-boiler-live-status-api]] — the status API the snapshot mirrors
-- Related: [[2026-09-18-mnt-208-boiler-dashboard]] — boiler tile and the status endpoint
-- Related: [[2026-09-17-mnt-206-boiler-mode-controller]] — `BoilerModeService`, the mode decision
+- Related: [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) — the long-form step-by-step write-up of the same session
+- Related: [Boiler tile shows no temperatures — API returns override, not live status](/pages/2026-09-27-boiler-live-status-api.md) — the status API the snapshot mirrors
+- Related: [MNT-208: Boiler dashboard](/pages/2026-09-18-mnt-208-boiler-dashboard.md) — boiler tile and the status endpoint
+- Related: [MNT-206: Boiler mode controller](/pages/2026-09-17-mnt-206-boiler-mode-controller.md) — `BoilerModeService`, the mode decision

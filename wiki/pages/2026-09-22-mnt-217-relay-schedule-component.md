@@ -1,18 +1,17 @@
 ---
 title: 'MNT-217: Relay schedule component'
-date: '2026-09-22'
+generated: {by: demetra, at: '2026-09-22T00:00:00Z'}
+description: MNT-217 added a React modal for managing relay schedules and updated the relay API with schedule-aware context serialization and period overlap validation, resulting in a complete, tested schedule management feature with no remaining follow-ups.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f373b1709ffebFIpwpeCP82eyP
-services: [SelectField, SubmitButton, TextField, Icon, Esp8266SensorsTile, RelayScheduleModal,
-  relays, DashboardPage, StyleguidePage, components, serializers, views, schedule,
-  test_auth, test_relays, pyproject, uv, .sessions, INDEX, 2026-09-22-mnt-217-relay-schedule-component]
+services: [SelectField, SubmitButton, TextField, Icon, Esp8266SensorsTile, RelayScheduleModal, relays, DashboardPage, StyleguidePage, components, serializers, views, schedule, test_auth, test_relays, pyproject, uv, .sessions, INDEX, 2026-09-22-mnt-217-relay-schedule-component]
 branch: mnt-217-relay-schedule-component
 tickets: [MNT-217]
 tags: [wiki, feature, frontend, backend]
-related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-19-mnt-215-midseason-mode.md,
-  2026-09-21-esp8266-indicator-icons.md, 2026-09-28-mnt-226-relay-state-log.md]
+related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-21-esp8266-indicator-icons.md, 2026-09-28-mnt-226-relay-state-log.md]
 ---
+
 # MNT-217: Relay schedule component
 
 ## TL;DR
@@ -106,7 +105,7 @@ The implementation plan for the Relay Schedule Component (MNT-217) involves both
    - Override `validate_periods` in `RelayScheduleSerializer` to reject overlaps.
 
 2. **Update `odin/api/v1/relays/views.py`**:
-   - Remove the `state` column write in `perform_update`. (> **Note 2026-09-29 (Consistency Agent):** superseded — `perform_update` in `odin/api/v1/relays/views.py:67-69` currently recomputes **and persists** `state` + `mode` on every context/`force_state` write, which is also what `RelayLogService` snapshots in [[2026-09-28-mnt-226-relay-state-log]].)
+   - Remove the `state` column write in `perform_update`. (> **Note 2026-09-29 (Consistency Agent):** superseded — `perform_update` in `odin/api/v1/relays/views.py:67-69` currently recomputes **and persists** `state` + `mode` on every context/`force_state` write, which is also what `RelayLogService` snapshots in [MNT-226: Relay state log](/pages/2026-09-28-mnt-226-relay-state-log.md).)
    - After context update, recompute target via `RelayTargetStateService` and publish via `RedisBus`.
    - Add type-specific validation for `target_temp` and `target_state`.
 
@@ -125,8 +124,8 @@ The implementation plan for the Relay Schedule Component (MNT-217) involves both
 
 ## References
 
-- Related: [[2026-09-18-relay-state-mode-refactor]]
-- Related: [[2026-09-19-mnt-215-midseason-mode]]
-- Related: [[2026-09-21-esp8266-indicator-icons]]
-- Related: [[2026-09-28-mnt-226-relay-state-log]]
+- Related: [Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md)
+- Related: [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md)
+- Related: [ESP8266 relay indicators: SVG icons + mode tooltip](/pages/2026-09-21-esp8266-indicator-icons.md)
+- Related: [MNT-226: Relay state log](/pages/2026-09-28-mnt-226-relay-state-log.md)
 - External: https://linear.app/mnt/issue/MNT-217/relay-schedule-component

@@ -1,8 +1,9 @@
 ---
 title: Sensor Model QuerySet and Manager Investigation
-date: 2026-07-16
+generated: {by: demetra, at: '2026-07-16T00:00:00Z'}
+description: This investigation documents the Sensor model, its queryset filters and manager proxies, and latest-log-per-sensor querying, finding no code changes or follow-ups were needed while noting that later work converted relations to foreign keys, denormalized readings, and replaced the original current() subquery with PostgreSQL DISTINCT ON.
 type: investigation
-status: reference
+status: stable
 session_id: ses_0962f4978ffe74aY6KpTYHBzEk
 services: [sensors]
 branch: master
@@ -10,6 +11,7 @@ tickets: []
 tags: [models, queryset, manager]
 related: [2026-07-16-fix-type-errors-ci-flow.md, 2026-09-24-sensor-fks-and-denormalized-readings.md]
 ---
+
 # Sensor Model QuerySet and Manager Investigation
 
 ## TL;DR
@@ -20,7 +22,7 @@ Investigated `Sensor` model, `SensorQuerySet`, and `SensorManager` in `odin/apps
 > `linked_sensor_id`/`relay_id` string columns are now FKs (`Sensor.linked_sensor`, `Sensor.relay`),
 > the `latest_log`/`temp`/`humidity` properties were replaced by denormalized `temp`/`humidity`
 > fields plus an `is_alive` derived from `updated_at`, and `SensorLog.sensor_id` is now an FK to
-> `Sensor`. See [[2026-09-24-sensor-fks-and-denormalized-readings]]. `SensorQuerySet`,
+> `Sensor`. See [Sensor relation FKs and denormalized readings](/pages/2026-09-24-sensor-fks-and-denormalized-readings.md). `SensorQuerySet`,
 > `SensorManager`, and `SensorLogManager` are otherwise unchanged, except that
 > `SensorLogManager.current()` now uses `.distinct("sensor")` (PostgreSQL `DISTINCT ON`) at
 > `odin/apps/sensors/models.py:130-131` rather than the subquery described under `SensorLogManager`
@@ -95,6 +97,6 @@ Custom manager on `SensorLog` with a `current()` method returning the latest log
 
 ## References
 
-- Related: [[2026-07-16-fix-type-errors-ci-flow]] — Fix type errors and verify CI flow
+- Related: [Fix type errors and verify CI flow](/pages/2026-07-16-fix-type-errors-ci-flow.md)
 
 - **File:** `odin/apps/sensors/models.py`

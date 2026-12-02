@@ -1,17 +1,17 @@
 ---
-title: "ESP8266 relay indicators: SVG icons + mode tooltip"
-date: "2026-09-21"
+title: 'ESP8266 relay indicators: SVG icons + mode tooltip'
+generated: {by: demetra, at: '2026-09-21T00:00:00Z'}
+description: Redesigned the ESP8266 dashboard tile relay indicators to use SVG icons for ON/OFF states, grey and red dots for IGNORED/UNKNOWN modes, and a tooltip in place of the one-letter mode block, with all frontend checks and dashboard tests passing and later commits removing the IGNORED state and flipping the ON/OFF icon mapping.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f3beaf3e2ffeUG8I6vlzCO42fI
 services: [frontend]
 branch: master
 tickets: []
 tags: [frontend, esp8266, relay, indicators, svg]
-related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-19-mnt-215-midseason-mode.md,
-  2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md,
-  2026-10-15-mnt-250-schedule-cycle-rule.md]
+related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-10-15-mnt-250-schedule-cycle-rule.md]
 ---
+
 # ESP8266 relay indicators: SVG icons + mode tooltip
 
 ## TL;DR
@@ -33,7 +33,7 @@ ON, OFF, IGNORED, UNKNOWN — so the indicator had to distinguish them, and `mod
 one-letter block.
 
 > **Note 2026-09-25 (Consistency Agent):** `RelayState.IGNORED` was removed in
-> [[2026-09-19-mnt-215-midseason-mode]]; `RelayState` now has **three** values
+> [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md); `RelayState` now has **three** values
 > (ON/OFF/UNKNOWN) and `IGNORED` survives only as a `RelayMode`. The current
 > `relayIndicator()` (`frontend/src/components/tile/Esp8266SensorsTile.tsx:22`)
 > has no `state="IGNORED"` branch and maps `ON → cooling`, `OFF → heating`, the
@@ -59,7 +59,7 @@ dot must not be swallowed by the icon branches:
 > `state=OFF → heating`. The `IGNORED` / `UNKNOWN` mode branches above are unchanged and still current.
 >
 > A new mode, `CYCLE`, now also flows through this helper
-> ([[2026-10-15-mnt-250-schedule-cycle-rule]]). It hits neither `switch` branch, so a relay in the
+> ([MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md)). It hits neither `switch` branch, so a relay in the
 > cycle renders by `state` like any other — `cooling` when `ON`, `heating` when `OFF` — with `CYCLE`
 > visible only in the tooltip. That is intentional for now; see the MNT-250 page's follow-ups.
 
@@ -127,7 +127,7 @@ frontend/src/pages/StyleguidePage.tsx:14
 
 ## References
 
-- Related: [[2026-09-22-mnt-217-relay-schedule-component]] — MNT-217: Relay schedule component
-- Related: [[2026-09-23-relay-mode-compute-on-read]] — Relay mode computed on read
+- Related: [MNT-217: Relay schedule component](/pages/2026-09-22-mnt-217-relay-schedule-component.md)
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
 
-- Related: [[2026-09-18-relay-state-mode-refactor]]
+- Related: [Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md)

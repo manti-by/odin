@@ -1,9 +1,9 @@
 ---
 title: Proterm Lynx 25 eBus Protocol Investigation
-date: 2026-08-11
+generated: {by: demetra, at: '2026-08-18T00:00:00Z'}
+description: This page investigates the eBus protocol for the Proterm Lynx 25 boiler via ebusd and an ICAR adapter, concluding that initial write rejections were caused by malformed B510 SetMode frames rather than controller pairing requirements and establishing full remote mode and setpoint control using properly framed active-write definitions, flock-synchronized state management, and a periodic refresh timer.
 type: investigation
-status: resolved
-updated: 2026-08-18
+status: stable
 session_id: ses_ebus_proterm_lynx_25_investigation
 services: [ebusd, boiler]
 branch: master
@@ -82,7 +82,7 @@ flock -u 9
   (`--enablehex` was removed again after testing).
 
 > **Note 2026-09-11:** two facts above are now stale — see
-> [[2026-09-11-ebusd-config-load-boiler-refresh]]. The daemon opts are now
+> [ebusd lost its device config (boiler reads all failed) + refresh timer disabled](/pages/2026-09-11-ebusd-config-load-boiler-refresh.md). The daemon opts are now
 > `--scanconfig=08` (the broadcast startup scan stalls on a phantom address `05` and never reaches
 > the boiler, so the config silently fails to load), and `boiler-refresh.timer` is **enabled**
 > (`enable --now`), not "disabled by default". That session also confirmed the inline `SETMODE_DEF`

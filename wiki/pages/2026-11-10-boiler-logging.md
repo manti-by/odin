@@ -1,8 +1,9 @@
 ---
-title: 'Boiler logging — hourly mode and setpoint snapshots'
-date: '2026-11-10'
+title: Boiler logging — hourly mode and setpoint snapshots
+generated: {by: demetra, at: '2026-11-10T00:00:00Z'}
+description: CH-9 implemented hourly BoilerLog snapshots of boiler mode and setpoints via RQ and was later enhanced with live eBus setpoint fallbacks, a full JSON eBus status context, Django admin registration, and deletion of 44 historical NULL rows, with all 646 tests as well as lint, formatting, and type checks passing.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_e391db859ffe3C5XRczuMAHjcQ
 services: [boiler, boiler-models, boiler-services, scheduler, rq, api-boiler, django-admin]
 branch: ch-9-boiler-logging
@@ -195,7 +196,7 @@ the fix carry real values (except when eBus itself is unreachable). Migration
 
 ## References
 
-- Related: [[2026-11-10-ch-9-boiler-logging]] — ticket-level write-up of the original implementation
-- Related: [[2026-09-27-boiler-live-status-api]] — the fix that added live eBus fields to the status API
-- Related: [[2026-09-18-mnt-208-boiler-dashboard]] — boiler tile and the status endpoint
-- Related: [[2026-09-17-mnt-206-boiler-mode-controller]] — `BoilerModeService`, the mode decision
+- Related: [CH-9: Boiler logging](/pages/2026-11-10-ch-9-boiler-logging.md) — ticket-level write-up of the original implementation
+- Related: [Boiler tile shows no temperatures — API returns override, not live status](/pages/2026-09-27-boiler-live-status-api.md) — the fix that added live eBus fields to the status API
+- Related: [MNT-208: Boiler dashboard](/pages/2026-09-18-mnt-208-boiler-dashboard.md) — boiler tile and the status endpoint
+- Related: [MNT-206: Boiler mode controller](/pages/2026-09-17-mnt-206-boiler-mode-controller.md) — `BoilerModeService`, the mode decision

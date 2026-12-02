@@ -1,17 +1,17 @@
 ---
-title: 'Relay log consumer — review and fixes'
-date: '2026-09-29'
+title: Relay log consumer — review and fixes
+generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+description: A review of moving relay-log creation into the Redis consumer identified six issues, five of which were resolved through state validation, corrected user attribution and system-user fallback, dead-code and docstring cleanup, and test updates while preserving the intended asynchronous admin logging behavior, resulting in 391 passing tests with Ruff and ty checks clean.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f1143dabfffezAT7zzbJ4n8yci
-services: [consumer, redis_bus, relays-admin, relays-models, settings, test_consumer,
-  test_redis_bus, test_relay_admin, test_relay_log, test_relays]
+services: [consumer, redis_bus, relays-admin, relays-models, settings, test_consumer, test_redis_bus, test_relay_admin, test_relay_log, test_relays]
 branch: master
 tickets: []
 tags: [relay, consumer, redis, code-review, tests]
-related: [2026-09-11-relay-state-redis-consumer.md, 2026-09-23-relay-mode-compute-on-read.md,
-  2026-09-28-mnt-226-relay-state-log.md, 2026-10-15-mnt-250-schedule-cycle-rule.md]
+related: [2026-09-11-relay-state-redis-consumer.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-09-28-mnt-226-relay-state-log.md, 2026-10-15-mnt-250-schedule-cycle-rule.md]
 ---
+
 # Relay log consumer — review and fixes
 
 ## TL;DR
@@ -28,7 +28,7 @@ clean.
 
 ## Overview
 
-MNT-226 introduced `RelayLog`/`RelayLogService` ([[2026-09-28-mnt-226-relay-state-log]]).
+MNT-226 introduced `RelayLog`/`RelayLogService` ([MNT-226: Relay state log](/pages/2026-09-28-mnt-226-relay-state-log.md)).
 A follow-up change in the working tree rewired *where* relay logs are produced:
 
 - `Relay.apply_target_state()` was deleted from `odin/apps/relays/models.py`.
@@ -152,7 +152,7 @@ REDIS_BUS_USER_ID = int(os.getenv("REDIS_BUS_USER_ID", 2))
   ```
 
   > **Note 2026-10-16 (Consistency Agent):** this snippet is now **clock-dependent**. On 2026-10-16
-  > MNT-250 added a time-based rule to the schedule branch ([[2026-10-15-mnt-250-schedule-cycle-rule]]),
+  > MNT-250 added a time-based rule to the schedule branch ([MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md)),
   > so any such test that does not patch `timezone.localtime` returns `CYCLE` instead of `BASIC` whenever
   > it runs between `:00` and `:29` of an even hour. `test_relays.py` now carries an autouse fixture pinning
   > the clock for exactly this reason. Treat a bare `assert mode == RelayMode.BASIC` in any test module as a
@@ -209,6 +209,6 @@ REDIS_BUS_USER_ID = int(os.getenv("REDIS_BUS_USER_ID", 2))
 
 ## References
 
-- Related: [[2026-09-28-mnt-226-relay-state-log]]
-- Related: [[2026-09-23-relay-mode-compute-on-read]]
-- Related: [[2026-09-11-relay-state-redis-consumer]]
+- Related: [MNT-226: Relay state log](/pages/2026-09-28-mnt-226-relay-state-log.md)
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
+- Related: [Relay state sync — admin refresh and Redis consumer](/pages/2026-09-11-relay-state-redis-consumer.md)

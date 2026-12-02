@@ -1,16 +1,15 @@
 ---
-title: 'Midseason pump cadence — 30 minutes every 2 hours'
-date: '2026-10-11'
+title: Midseason pump cadence — 30 minutes every 2 hours
+generated: {by: demetra, at: '2026-10-11T00:00:00Z'}
+description: The midseason pump cadence in RelayTargetStateService was changed from one hour every three hours to thirty minutes every two hours during daytime while preserving the night guard and servo behavior, with relay tests and documentation updated and all 98 tests passing.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_midseason_pump_cadence_2026_10_11
 services: [relays-services, test_relays, AGENTS]
 branch: master
 tickets: []
 tags: [relays, midseason, pump, schedule, tests]
-related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-19-mnt-215-midseason-mode.md,
-  2026-09-23-relay-mode-compute-on-read.md, 2026-10-15-mnt-250-schedule-cycle-rule.md,
-  2026-10-22-mnt-253-midseason-humidity-wind-research.md]
+related: [2026-09-18-relay-state-mode-refactor.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-10-15-mnt-250-schedule-cycle-rule.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md]
 ---
 
 # Midseason pump cadence — 30 minutes every 2 hours
@@ -66,7 +65,7 @@ Notes on the predicate:
 > **Note 2026-10-16 (Consistency Agent):** the servo midseason branch moved from `services.py:132-134`
 > to `:142-144` when the MNT-250 schedule cycle was added below it. The rule itself is unchanged.
 >
-> This cadence is also **not** the only one with that shape. [[2026-10-15-mnt-250-schedule-cycle-rule]]
+> This cadence is also **not** the only one with that shape. [MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md)
 > added a second, similar-looking rule in the *schedule* branch — `hour % 2 == 0 and minute < 30`,
 > mode `CYCLE` — which deliberately has **no** night guard. Midseason keeps `hour >= 6`. Do not merge
 > the two; a reader skimming for "the 30-minutes-every-2-hours rule" will otherwise pick the wrong one.
@@ -75,7 +74,7 @@ Notes on the predicate:
 > shared `RelayTargetStateService.get_weather_mode()` (`services.py:101`), so the servo midseason
 > branch cited above is now the two-liner at `services.py:164-166` and the pump cadence predicate
 > sits at `services.py:136-140`. Behaviour unchanged — see
-> [[2026-10-22-mnt-253-midseason-humidity-wind-research]].
+> [MNT-253 — Midseason humidity & wind research](/pages/2026-10-22-mnt-253-midseason-humidity-wind-research.md).
 
 ## Step 2 — Tests in `odin/tests/models/test_relays.py`
 
@@ -121,6 +120,6 @@ The relay-control section documented the old predicate verbatim; refreshed to
 
 ## References
 
-- Related: [[2026-09-19-mnt-215-midseason-mode]]
-- Related: [[2026-09-23-relay-mode-compute-on-read]]
-- Related: [[2026-09-18-relay-state-mode-refactor]]
+- Related: [MNT-215: Midseason mode](/pages/2026-09-19-mnt-215-midseason-mode.md)
+- Related: [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)
+- Related: [Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md)

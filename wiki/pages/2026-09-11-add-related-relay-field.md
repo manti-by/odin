@@ -1,16 +1,17 @@
 ---
 title: Add self-referential related_relay field to Relay
-date: 2026-09-11
+generated: {by: demetra, at: '2026-09-11T00:00:00Z'}
+description: A nullable self-referential related_relay foreign key, database migration, and Django admin field were added to the Relay model to link servos to their controlling pumps without regressions, with follow-up pump-state logic and pre-existing test WIP later resolved while optional API exposure remains unimplemented.
 type: implementation
-status: resolved
+status: stable
 session_id: ses_f6ffdf675ffeR7UYywCIVhc4Er
 services: [main]
 branch: master
 tickets: []
 tags: [relays, django-admin, migrations]
-related: [2026-09-11-relay-state-redis-consumer.md, 2026-09-18-relay-state-mode-refactor.md,
-  2026-09-23-relay-mode-compute-on-read.md]
+related: [2026-09-11-relay-state-redis-consumer.md, 2026-09-18-relay-state-mode-refactor.md, 2026-09-23-relay-mode-compute-on-read.md]
 ---
+
 # Add self-referential related_relay field to Relay
 
 ## TL;DR
@@ -88,13 +89,13 @@ state` using `self.relay.related_relay.state` (return `OFF` when the related pum
 
 > **Note 2026-09-25 (Consistency Agent):** the pump TODO and the WIP are resolved —
 > `RelayTargetStateService.get_servo_target_state()` now returns `RelayMode.IGNORED` when the
-> related pump is off (see [[2026-09-18-relay-state-mode-refactor]]), and target state is computed
-> on read (see [[2026-09-23-relay-mode-compute-on-read]]). The optional `related_relay` API
+> related pump is off (see [Relay state/mode refactor — review, test sync, and fixes](/pages/2026-09-18-relay-state-mode-refactor.md)), and target state is computed
+> on read (see [Relay mode computed on read](/pages/2026-09-23-relay-mode-compute-on-read.md)). The optional `related_relay` API
 > exposure is still absent from `odin/api/v1/relays/serializers.py`.
 
 ## References
 
-- Related: [[2026-09-11-relay-state-redis-consumer]] — Relay state sync — admin refresh and Redis consumer
+- Related: [Relay state sync — admin refresh and Redis consumer](/pages/2026-09-11-relay-state-redis-consumer.md)
 
 - Files: `odin/apps/relays/models.py`, `odin/apps/relays/admin.py`,
   `odin/apps/relays/migrations/0006_relay_related_relay.py`
