@@ -61,6 +61,11 @@ does not stack ticks.
 
 **File:** `odin/apps/core/scheduler.py:41`
 
+> **Note 2026-12-02 (Consistency Agent):** the `video_scan` job is currently **commented out**
+> (`odin/apps/core/scheduler.py`, disabled in the working tree on 2026-11-11), so the scan only runs
+> when invoked manually as `manage.py video_scan`. The job definition itself — interval from
+> `VIDEO_SCAN_INTERVAL`, `max_instances=1` — is unchanged.
+
 ## Step 3 — OMDb metadata
 
 `fetch_metadata()` searches `?t=<title>&y=<year>&type=movie`, then persists title/year/rating/plot/

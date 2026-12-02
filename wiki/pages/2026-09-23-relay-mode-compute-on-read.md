@@ -106,6 +106,13 @@ class RelaySerializer(BaseSerializer):
 
 `state` stays the persisted physical state; only `mode`/`target_state` are computed.
 
+> **Note 2026-12-02 (Consistency Agent):** the `target_state` property no longer persists. Commit
+> `47582d2` (2026-09-29, MNT-226) replaced its body with `return self.get_target_state()[0]` and the
+> docstring now reads "Computed target state. Read-only: does not persist or log." The snippet above
+> is the state at the time of this page; `state`/`mode` are now written explicitly by
+> `RelayRetrieveUpdateView.perform_update` (`odin/api/v1/relays/views.py`) and by the Redis consumer,
+> and nothing reads the property to save.
+
 ## Step 3 — Compute mode on read in the dashboard
 
 **File:** `odin/api/v1/core/serializers.py:47`

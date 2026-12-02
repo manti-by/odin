@@ -63,6 +63,16 @@ without an audit row.
 **Fix:** validate `state in (ON, OFF)` and skip otherwise. Transaction intentionally **not**
 added (author's call).
 
+> **Note 2026-12-02 (Consistency Agent):** the validation now reads
+> `if (state := data.get("state")) not in RelayState.values`, so `UNKNOWN` is accepted as well, and
+> the consumer also applies `mode` from the envelope when it is a valid `RelayMode` (an invalid or
+> missing mode leaves the stored column untouched) — matching the updated cross-service contract in
+> the umbrella `AGENTS.md`. The snippet under "Fixes applied" below is the state at the time of this
+> review.
+>
+> The admin `save_model` also publishes `obj.get_target_state()` (the freshly computed
+> `(state, mode)` pair) rather than the `target_state` property, so the envelope carries both values.
+
 ### 3. Stale docstring — Low
 
 **File:** `odin/apps/core/management/commands/consumer.py:111`

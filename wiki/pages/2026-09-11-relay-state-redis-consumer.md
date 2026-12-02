@@ -145,6 +145,10 @@ def process_relay_message(self, message: dict[str, Any]) -> None:
 **File:** `configs/sensor-consumer.service:2` — description updated to
 "Sensor and relay consumer for ODIN server". No new unit or `Makefile deploy` entry.
 
+> **Note 2026-12-02 (Consistency Agent):** the unit file is now `configs/consumer.service` (same
+> `Description`, `ExecStart … manage.py consumer`); the old `sensor-consumer.service` name no longer
+> exists in `configs/`. The `sensor-consumer-{access,error}.log` paths it writes are unchanged.
+
 ## Test Results
 
 - `uv run ruff check` + `ruff format --check` on changed Python files — clean.

@@ -9,7 +9,7 @@ services: [services, test_boiler_mode_controller, pyproject, uv]
 branch: mnt-206-boiler-mode-controller
 tickets: [MNT-206]
 tags: [wiki, backend, feature]
-related: [2026-09-11-ebusd-config-load-boiler-refresh.md, 2026-09-18-mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron.md]
+related: [2026-09-11-ebusd-config-load-boiler-refresh.md, 2026-09-18-mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron.md, 2026-11-10-boiler-logging.md]
 ---
 
 # MNT-206: Boiler mode controller
@@ -112,4 +112,5 @@ The implementation plan for the BoilerModeService is as follows:
 ## References
 
 - Related: [ebusd lost its device config (boiler reads all failed) + refresh timer disabled](/pages/2026-09-11-ebusd-config-load-boiler-refresh.md)
+- Related: [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) — consumes `BoilerModeService` through `get_current_state()`
 - External: https://linear.app/mnt/issue/MNT-206/boiler-mode-controller

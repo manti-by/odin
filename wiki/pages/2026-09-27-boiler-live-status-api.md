@@ -9,7 +9,7 @@ services: [boiler, main]
 branch: master
 tickets: []
 tags: [boiler, ebusd, api, react, dashboard]
-related: [2026-09-18-mnt-208-boiler-dashboard.md]
+related: [2026-09-18-mnt-208-boiler-dashboard.md, 2026-11-10-boiler-logging.md]
 ---
 
 # Boiler tile shows no temperatures — API returns override, not live status
@@ -135,6 +135,7 @@ the tile.
 ## References
 
 - Related: [MNT-208: Boiler dashboard](/pages/2026-09-18-mnt-208-boiler-dashboard.md)
+- Related: [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) — the hourly snapshot that reuses these live eBus fields
 - Files: `odin/api/v1/boiler/views.py`, `odin/api/v1/boiler/serializers.py`,
   `odin/apps/boiler/services/status.py`, `odin/apps/boiler/management/commands/boiler_status.py`,
   `frontend/src/lib/api/boiler.ts`, `frontend/src/components/tile/BoilerTile.tsx`,

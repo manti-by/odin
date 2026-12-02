@@ -105,6 +105,11 @@ Create a `RelayLogService` class in `odin/apps/relays/services.py` with a `log_c
 > relay with `RelayLogService.snapshot()` before a mutation, then call
 > `RelayLogService.log_change(before)` after persisting it — in the Redis consumer under
 > `RELAY_STATE_UPDATE` handling, in the relay API `perform_update`, and in `RelayAdmin.save_model`.
+>
+> **Note 2026-12-02 (Consistency Agent):** `RelayAdmin.save_model` is no longer a logging call site.
+> Since the async relay-log rework it only publishes `obj.get_target_state()`; the `RelayLog` row is
+> written by the consumer when the state comes back. Logging call sites today are the consumer and
+> `perform_update` only — see [Relay log consumer — review and fixes](/pages/2026-09-29-relay-log-consumer-fixes.md), finding 4.
 
 ## Test Results
 

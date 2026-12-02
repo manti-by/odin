@@ -27,6 +27,13 @@ Midseason is the band `8 < outside_temp < 15` in
 `odin/apps/relays/services.py`. Both the pump and servo branches are keyed off that single
 condition; only the pump branch had a time-based cadence.
 
+> **Note 2026-12-02 (Consistency Agent):** the band edges above are the values on the day of this
+> change. The band later moved to `10 <= outside_temp < 17`, extended to `< 20` when the Steadman
+> apparent temperature is below 17 (`MIDSEASON_TEMP_MIN`, `SUMMER_TEMP_MIN`,
+> `MIDSEASON_EXTENDED_TEMP_MAX` in `odin/apps/relays/services.py`), and classification moved into
+> `RelayTargetStateService.get_weather_mode()`. The cadence predicate and the servo rule described
+> here are unchanged.
+
 The whole change is one predicate. No model field, migration, or frontend change was needed —
 the cadence is computed on read by `RelayTargetStateService.get_target_state()`.
 

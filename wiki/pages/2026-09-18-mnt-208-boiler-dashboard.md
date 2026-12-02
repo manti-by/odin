@@ -9,7 +9,7 @@ services: [BoilerTile, useBoilerStatus, boiler, DashboardPage, tiles, __init__, 
 branch: mnt-208-boiler-dashboard
 tickets: [MNT-208]
 tags: [wiki, frontend, feature]
-related: [2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-27-boiler-live-status-api.md]
+related: [2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-27-boiler-live-status-api.md, 2026-11-10-boiler-logging.md]
 ---
 
 # MNT-208: Boiler dashboard
@@ -137,4 +137,5 @@ Cursor review requested changes on the initial implementation; both ERROR-level 
 
 - Related: [MNT-218: Split dashboard API](/pages/2026-09-23-mnt-218-split-dashboard-api.md)
 - Related: [Boiler tile shows no temperatures — API returns override, not live status](/pages/2026-09-27-boiler-live-status-api.md)
+- Related: [Boiler logging — hourly mode and setpoint snapshots](/pages/2026-11-10-boiler-logging.md) — hourly log built on this status endpoint
 - External: https://linear.app/mnt/issue/MNT-208/boiler-dashboard

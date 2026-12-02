@@ -38,6 +38,12 @@ A new wiki page `wiki/pages/2026-10-27-mnt-267-override-schedule-admin-component
 ## Test Results
 The tests passed, and the wiki page was added. However, there were some warnings and errors during the testing process, including a `PytestUnknownMarkWarning` and a `DeprecationWarning`.
 
+> **Note 2026-12-02 (Consistency Agent):** the save path now reads the raw POST data through
+> `_parse_override_periods()` (prefix `override_schedule-periods-`, fields in
+> `OVERRIDE_PERIOD_FIELDS`), not a "parallel `period_data` dict". Rows missing a field are dropped,
+> malformed values raise `ValidationError`, and removing every row writes
+> `context["override_schedule"] = {"periods": []}` instead of leaving the old one in place.
+
 ## Follow-ups
 - None
 
