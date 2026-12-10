@@ -21,9 +21,13 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 if (platform_db_host := os.getenv("DB_HOST")) and not os.getenv("POSTGRES_HOST"):
     DATABASES["default"].update(
         HOST=platform_db_host,
-        PORT=os.getenv("DB_PORT", DATABASES["default"]["PORT"]),
-        USER=os.getenv("DB_USER", DATABASES["default"]["USER"]),
-        PASSWORD=os.getenv("DB_PASSWORD") or os.getenv("DB_USER", DATABASES["default"]["PASSWORD"]),
+        PORT=os.getenv("POSTGRES_PORT") or os.getenv("DB_PORT", DATABASES["default"]["PORT"]),
+        USER=os.getenv("POSTGRES_USER") or os.getenv("DB_USER", DATABASES["default"]["USER"]),
+        PASSWORD=(
+            os.getenv("POSTGRES_PASS")
+            or os.getenv("DB_PASSWORD")
+            or os.getenv("DB_USER", DATABASES["default"]["PASSWORD"])
+        ),
     )
     # Redis database 1 belongs to the platform itself, so the suite keeps to its own index
     REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/5")

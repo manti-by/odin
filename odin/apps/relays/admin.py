@@ -19,7 +19,7 @@ from django.utils.translation import gettext_lazy as _
 from odin.apps.core.redis_bus import RedisBus
 
 from .models import Relay, RelayLog, RelayMode, RelayState, RelayType
-from .services import TIME_ERROR, TIME_PATTERN, validate_schedule_periods
+from .services import TIME_ERROR, TIME_PATTERN, RelayLogService, validate_schedule_periods
 
 
 logger = logging.getLogger(__name__)
@@ -217,25 +217,28 @@ class RelayAdmin(admin.ModelAdmin):
     def _apply_force_state(self, request: HttpRequest, queryset: QuerySet, force_state: str | None) -> None:
         """Persist the forced state of every selected relay and publish the resulting pair.
 
-        Only `force_state` is written here: like `save_model`, the `(state, mode)` columns and the
-        audit row are applied by the Redis consumer from the published envelope. The control
-        messages are sent after the transaction commits, so a failure on a later relay can never
-        leave the consumer applying states for relays whose forced state was rolled back.
+        The forced-state transition is audited here, in the same transaction: the consumer snapshots
+        the relay after this save, so it could only record the new value as both the old and the new
+        forced state. The `(state, mode)` columns are still applied by the Redis consumer from the
+        published envelope, and its audit row covers that change. The control messages are sent after
+        the transaction commits, so a failure on a later relay can never leave the consumer applying
+        states for relays whose forced state was rolled back.
         """
         pairs: list[tuple[str, RelayState, RelayMode]] = []
+        user = getattr(request, "user", None)
 
         with transaction.atomic():
             for relay in queryset:
+                before = RelayLogService.snapshot(relay)
                 relay.force_state = force_state
                 relay.save(update_fields=["force_state", "updated_at"])
+                RelayLogService(relay, user=user).log_change(before)
                 state, mode = relay.get_target_state()
                 pairs.append((relay.relay_id, state, mode))
 
         failed: list[str] = []
         for relay_id, state, mode in pairs:
-            published = RedisBus.publish_relay_control(
-                relay_id=relay_id, state=state, mode=mode, user=getattr(request, "user", None)
-            )
+            published = RedisBus.publish_relay_control(relay_id=relay_id, state=state, mode=mode, user=user)
             if not published:
                 logger.error(f"Failed to publish relay control message to Redis for relay {relay_id}")
                 failed.append(relay_id)
