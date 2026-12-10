@@ -3,9 +3,10 @@ from collections import defaultdict
 from collections.abc import Mapping
 from typing import Any
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models.query import QuerySet
 from django.forms import ModelForm
 from django.http import HttpRequest
 from django.template.loader import render_to_string
@@ -17,7 +18,7 @@ from django.utils.translation import gettext_lazy as _
 
 from odin.apps.core.redis_bus import RedisBus
 
-from .models import Relay, RelayLog, RelayState, RelayType
+from .models import Relay, RelayLog, RelayMode, RelayState, RelayType
 from .services import TIME_ERROR, TIME_PATTERN, validate_schedule_periods
 
 
@@ -116,6 +117,7 @@ class RelayAdmin(admin.ModelAdmin):
     )
     list_filter = ("type",)
     readonly_fields = ("sensor", "schedule", "override_schedule", "updated_at", "created_at")
+    actions = ("force_on", "force_off", "clear_force_state")
 
     class Media:
         css = {"all": ("css/admin/schedule.css",)}
@@ -211,6 +213,53 @@ class RelayAdmin(admin.ModelAdmin):
             )
             if not published:
                 logger.error(f"Failed to publish relay control message to Redis for relay {obj.relay_id}")
+
+    def _apply_force_state(self, request: HttpRequest, queryset: QuerySet, force_state: str | None) -> None:
+        """Persist the forced state of every selected relay and publish the resulting pair.
+
+        Only `force_state` is written here: like `save_model`, the `(state, mode)` columns and the
+        audit row are applied by the Redis consumer from the published envelope. The control
+        messages are sent after the transaction commits, so a failure on a later relay can never
+        leave the consumer applying states for relays whose forced state was rolled back.
+        """
+        pairs: list[tuple[str, RelayState, RelayMode]] = []
+
+        with transaction.atomic():
+            for relay in queryset:
+                relay.force_state = force_state
+                relay.save(update_fields=["force_state", "updated_at"])
+                state, mode = relay.get_target_state()
+                pairs.append((relay.relay_id, state, mode))
+
+        failed: list[str] = []
+        for relay_id, state, mode in pairs:
+            published = RedisBus.publish_relay_control(
+                relay_id=relay_id, state=state, mode=mode, user=getattr(request, "user", None)
+            )
+            if not published:
+                logger.error(f"Failed to publish relay control message to Redis for relay {relay_id}")
+                failed.append(relay_id)
+
+        self.message_user(request, f"{_('Relays updated')}: {len(pairs)}", messages.SUCCESS)
+        if failed:
+            self.message_user(
+                request, f"{_('Failed to publish relay control message')}: {', '.join(failed)}", messages.ERROR
+            )
+
+    @admin.action(description=_("Force ON"), permissions=["change"])
+    def force_on(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Force every selected relay to ON."""
+        self._apply_force_state(request, queryset, RelayState.ON.value)
+
+    @admin.action(description=_("Force OFF"), permissions=["change"])
+    def force_off(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Force every selected relay to OFF."""
+        self._apply_force_state(request, queryset, RelayState.OFF.value)
+
+    @admin.action(description=_("Clear forced state"), permissions=["change"])
+    def clear_force_state(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Remove the forced state from every selected relay."""
+        self._apply_force_state(request, queryset, None)
 
 
 @admin.register(RelayLog)

@@ -1,6 +1,6 @@
 ---
 title: odin Wiki — Index
-generated: {by: demetra, at: '2026-12-02T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-10T00:00:00Z'}
 description: The Odin Wiki Index is a stable, newest-first and topic-organized catalog consolidating the findings and outcomes of project investigations, implementations, and fixes across relays, boilers, the dashboard, sensors, CI, MCP and wiki tooling, and video.
 type: Index
 status: stable
@@ -18,6 +18,8 @@ by the plugin.
 ## Pages
 
 _Newest first._
+
+- [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — Implementation of CH-22: Batch force update (2026-12-10)
 
 - [OKF v0.2 wiki validation](pages/2026-12-01-okf-wiki-validation.md) — Migrated the wiki to OKF v0.2: generated/description frontmatter, normalized statuses, titled markdown links, and updated MCP reader, tests, docs and AGENTS.md (2026-12-01)
 
@@ -91,6 +93,7 @@ _Topic clusters maintained by the Consistency Agent; topics with the most pages 
 - [MNT-255: Override by schedule](pages/2026-10-25-mnt-255-override-by-schedule.md) — 2026-10-25 (also covers MNT-259)
 - [RelayTargetStateService review — antifreeze fail-safe and rule order](pages/2026-10-26-relay-target-state-antifreeze-review.md) — 2026-10-26
 - [MNT-267: Override schedule admin component](pages/2026-10-27-mnt-267-override-schedule-admin-component.md) — 2026-10-27
+- [CH-22 — Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — 2026-12-10
 
 ### Boiler / eBus control
 
