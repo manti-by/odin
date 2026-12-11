@@ -4,12 +4,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.contrib.admin.templatetags.admin_urls import admin_urlname
 from django.urls import reverse
 from rest_framework import status
 
 from odin.apps.relays.admin import RelayAdmin
-from odin.apps.relays.models import Relay, RelayMode, RelayType
+from odin.apps.relays.models import Relay, RelayLog, RelayMode, RelayState, RelayType
 from odin.tests.factories import DjangoAdminUserFactory, RelayFactory, create_weather
 
 
@@ -337,3 +338,146 @@ class TestRelayAdminOverrideScheduleValidation:
                 {"start_time": "12:00", "end_time": "18:00", "target_state": "OFF"},
             ]
         }
+
+
+@pytest.mark.django_db
+@pytest.mark.views
+@pytest.mark.usefixtures("pin_clock_outside_cycle_window")
+class TestRelayAdminBatchForceState:
+    """The changelist actions force `force_state` for every selected relay and publish the pair."""
+
+    def setup_method(self) -> None:
+        create_weather()
+        self.user = DjangoAdminUserFactory(is_staff=True)
+        self.relay = RelayFactory(type=RelayType.PUMP, force_state=None, context={})
+        self.url = reverse(admin_urlname(Relay._meta, "changelist"))
+
+    def _post(self, client: MagicMock, action: str, *relays: Relay):
+        return client.post(
+            self.url,
+            {
+                "action": action,
+                "index": "0",
+                "select_across": "0",
+                ACTION_CHECKBOX_NAME: [str(relay.pk) for relay in relays or (self.relay,)],
+            },
+        )
+
+    def test_force_on_persists_and_publishes_forced_state(self, client: MagicMock) -> None:
+        """Forcing ON stores the state, publishes it and audits the forced-state transition itself."""
+        client.force_login(self.user)
+
+        with (
+            patch("odin.apps.relays.models.RedisBus.get_relay_latest_message", return_value=None),
+            patch("odin.apps.relays.admin.RedisBus.publish_relay_control", return_value=True) as mock_publish,
+        ):
+            self._post(client, "force_on")
+
+        self.relay.refresh_from_db()
+        assert self.relay.force_state == RelayState.ON
+        mock_publish.assert_called_once_with(
+            relay_id=self.relay.relay_id, state=RelayState.ON, mode=RelayMode.FORCED, user=self.user
+        )
+        log = RelayLog.objects.get()
+        assert log.relay == self.relay
+        assert log.old_force_state is None
+        assert log.new_force_state == RelayState.ON
+        assert log.updated_by == self.user
+
+    def test_force_off_persists_and_publishes_forced_state(self, client: MagicMock) -> None:
+        """Forcing OFF stores OFF and publishes it with the forced mode."""
+        client.force_login(self.user)
+
+        with (
+            patch("odin.apps.relays.models.RedisBus.get_relay_latest_message", return_value=None),
+            patch("odin.apps.relays.admin.RedisBus.publish_relay_control", return_value=True) as mock_publish,
+        ):
+            self._post(client, "force_off")
+
+        self.relay.refresh_from_db()
+        assert self.relay.force_state == RelayState.OFF
+        mock_publish.assert_called_once_with(
+            relay_id=self.relay.relay_id, state=RelayState.OFF, mode=RelayMode.FORCED, user=self.user
+        )
+
+    def test_clear_force_state_publishes_recomputed_target_state(self, client: MagicMock) -> None:
+        """Clearing the forced state falls back to the regular rules and publishes their pair."""
+        self.relay.force_state = RelayState.OFF
+        self.relay.save()
+        client.force_login(self.user)
+
+        with (
+            patch("odin.apps.relays.models.RedisBus.get_relay_latest_message", return_value=None),
+            patch("odin.apps.relays.admin.RedisBus.publish_relay_control", return_value=True) as mock_publish,
+        ):
+            self._post(client, "clear_force_state")
+
+        self.relay.refresh_from_db()
+        assert self.relay.force_state is None
+        mock_publish.assert_called_once_with(
+            relay_id=self.relay.relay_id, state=RelayState.ON, mode=RelayMode.FALLBACK, user=self.user
+        )
+
+    def test_action_only_touches_the_selected_relays(self, client: MagicMock) -> None:
+        """A batch action applies to the checked rows only."""
+        other_relay = RelayFactory(type=RelayType.PUMP, force_state=None, context={})
+        client.force_login(self.user)
+
+        with (
+            patch("odin.apps.relays.models.RedisBus.get_relay_latest_message", return_value=None),
+            patch("odin.apps.relays.admin.RedisBus.publish_relay_control", return_value=True) as mock_publish,
+        ):
+            self._post(client, "force_on", self.relay)
+
+        self.relay.refresh_from_db()
+        other_relay.refresh_from_db()
+        assert self.relay.force_state == RelayState.ON
+        assert other_relay.force_state is None
+        assert mock_publish.call_count == 1
+
+    def test_publish_failure_still_persists_the_forced_state(self, client: MagicMock) -> None:
+        """A Redis outage keeps the stored force state and only reports the failed relay."""
+        client.force_login(self.user)
+
+        with (
+            patch("odin.apps.relays.models.RedisBus.get_relay_latest_message", return_value=None),
+            patch("odin.apps.relays.admin.RedisBus.publish_relay_control", return_value=False),
+        ):
+            response = self._post(client, "force_on")
+
+        self.relay.refresh_from_db()
+        assert self.relay.force_state == RelayState.ON
+        assert response.status_code == status.HTTP_302_FOUND
+
+    def test_failure_on_a_later_relay_rolls_back_without_publishing(self, client: MagicMock) -> None:
+        """Nothing is sent when the transaction rolls back, so the consumer never learns of it."""
+        other_relay = RelayFactory(type=RelayType.PUMP, force_state=None, context={})
+        client.force_login(self.user)
+
+        with (
+            patch("odin.apps.relays.models.RedisBus.get_relay_latest_message", return_value=None),
+            patch("odin.apps.relays.admin.RedisBus.publish_relay_control", return_value=True) as mock_publish,
+            patch(
+                "odin.apps.relays.services.RelayTargetStateService.get_target_state",
+                side_effect=[(RelayState.ON, RelayMode.FALLBACK), RuntimeError("boom")],
+            ),
+            pytest.raises(RuntimeError),
+        ):
+            self._post(client, "force_on", self.relay, other_relay)
+
+        self.relay.refresh_from_db()
+        other_relay.refresh_from_db()
+        assert self.relay.force_state is None
+        assert other_relay.force_state is None
+        mock_publish.assert_not_called()
+
+    def test_changelist_renders_batch_force_actions(self, client: MagicMock) -> None:
+        """The changelist exposes the three forcing actions in its action bar."""
+        client.force_login(self.user)
+
+        with patch("odin.apps.relays.models.RedisBus.get_relay_latest_message", return_value=None):
+            response = client.get(self.url)
+
+        content = response.content.decode()
+        for action in ("force_on", "force_off", "clear_force_state"):
+            assert f'<option value="{action}">' in content

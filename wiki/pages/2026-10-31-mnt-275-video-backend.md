@@ -1,6 +1,6 @@
 ---
 title: 'MNT-275: Video library backend in odin'
-generated: {by: demetra, at: '2026-10-31T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: The MNT-275 implementation delivered Odin's Django video library app and read API with incremental media scanning, cached OMDb metadata, yt-dlp Russian trailer downloads, and nginx X-Accel-Redirect streaming, passing all 636 tests along with Django, type, and pre-commit checks.
 type: implementation
 status: stable
@@ -17,8 +17,9 @@ related: [2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-11-ebusd-config-loa
 ## TL;DR
 
 The video library backend landed as a new Django app (`odin/apps/video/`) plus a read API
-(`odin/api/v1/video/`) inside odin — no FastAPI, no Docker, no new repo. A scheduler-driven
-`video_scan` command reconciles the `Video` table with the configured media dirs (incremental by
+(`odin/api/v1/video/`) inside odin — no FastAPI, no Docker, no new repo. A `video_scan` command
+(its scheduler job is currently commented out — see Step 2) reconciles the `Video` table with the
+configured media dirs (incremental by
 path + mtime), caches OMDb metadata, and downloads one Russian trailer MP4 per title with yt-dlp.
 `stream/` and `trailer/` endpoints answer with `X-Accel-Redirect` so nginx streams the bytes with
 native HTTP Range support for Media3 on the Google TV app.
@@ -36,7 +37,8 @@ conventions: a TextChoices status enum, `services/` package, `LoggedCommand`, an
 ## Step 1 — The `Video` model
 
 One row per file on the media share, keyed by the unique absolute `path`. The row caches what the
-TV app needs (`title`, `year`, `imdb_rating`, `description`, `genres`) plus two independent fetch
+TV app needs (`title`, `year`, `imdb_rating`, `description`, `genres`, `is_4k` — added 2026-11-26, after
+this page was written) plus two independent fetch
 state machines (`metadata_status`, `trailer_status` ∈ `PENDING | FETCHED | NOT_FOUND | ERROR`) with
 attempt counters. `mtime` is the incremental cache: an unchanged, available row is never rewritten.
 Removed files are flagged `is_available=False` instead of deleted, so a returning file keeps its
@@ -47,13 +49,13 @@ metadata and a missing mount never wipes the library.
 ## Step 2 — Scanner (`video_scan` + scheduler job)
 
 `scan_library()` walks every `VIDEO_MEDIA_DIRS` root, matches video extensions, skips dot-files, and
-parses `Movie Name (Year)` into `(title, year)`. Names without a year keep the whole stem and log a
+parses `Title - YYYY` (optionally `- 4K`) into `(title, year, is_4k)`. Names without a year keep the whole stem and log a
 warning — the scan never drops a file. Each root and each file is isolated: an unreadable dir logs
 and is skipped, and rows are only marked missing for roots that were actually readable. The same
 command then runs one bounded batch of metadata and trailer work
 (`VIDEO_SCAN_BATCH_SIZE`, `--limit`, `--no-metadata`, `--no-trailers`).
 
-**File:** `odin/apps/video/services/scanner.py:82`
+**File:** `odin/apps/video/services/scanner.py:105`
 **File:** `odin/apps/video/management/commands/video_scan.py:14`
 
 The scheduler job defaults to a 1-minute interval with `max_instances=1`, so a slow trailer download
@@ -72,9 +74,11 @@ does not stack ticks.
 genres and flips `metadata_status` to `FETCHED`. `Response: False` is final (`NOT_FOUND`); transient
 errors stay retryable (`ERROR`) until `VIDEO_FETCH_MAX_ATTEMPTS`. The free tier cap is enforced
 through the Django cache with a per-day counter (`VIDEO_OMDB_DAILY_LIMIT`, default 900 < 1,000).
-Rows are only ever fetched once — `pending_metadata()` excludes `FETCHED`.
+`pending_metadata()` includes `PENDING` and retryable `ERROR` rows (below
+`VIDEO_FETCH_MAX_ATTEMPTS`); only `FETCHED`/`NOT_FOUND` are excluded — rows *are* re-fetched
+on transient errors (corrected 2026-12-11).
 
-**File:** `odin/apps/video/services/metadata.py:99`
+**File:** `odin/apps/video/services/metadata.py:101`
 
 ## Step 4 — Russian trailers
 
@@ -86,7 +90,7 @@ half-written MP4, and a non-MP4 or sidecar-only result fails the attempt. An exi
 is reused instead of re-downloading. Optional `YOUTUBE_PROXY` is passed as `--proxy`. A missing
 yt-dlp binary logs an error and does not burn an attempt.
 
-**File:** `odin/apps/video/services/trailers.py:96`
+**File:** `odin/apps/video/services/trailers.py:106`
 
 ## Step 5 — Read API and nginx streaming
 

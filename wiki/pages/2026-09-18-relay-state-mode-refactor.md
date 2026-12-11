@@ -1,6 +1,6 @@
 ---
 title: Relay state/mode refactor — review, test sync, and fixes
-generated: {by: demetra, at: '2026-10-16T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This page documents the review, test synchronization, and API bug fixes for a refactor moving relay state and mode from JSON context into dedicated database columns, resulting in all 259 backend tests passing with clean lint and type checks while noting non-blocking follow-ups and later superseding changes.
 type: implementation
 status: stable
@@ -106,6 +106,13 @@ target on every request.
 - `uv run ruff check odin/` → all checks passed
 - `uv run ruff format --check odin/` → 178 files already formatted
 - `bun run lint` (Biome) → clean; `bun run typecheck` (`tsc -b --noEmit`) → clean
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the first two Known follow-ups below are superseded.
+> The `target_state` property no longer `self.save()`s when read (it is read-only), and
+> `core/views.py:95` no longer calls `build_index_context()` per request — that helper was removed
+> by MNT-218. The remaining follow-ups are unaffected.
 
 ## Known follow-ups
 

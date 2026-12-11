@@ -1,6 +1,6 @@
 ---
 title: MNT-250 spec review — schedule cycle rule
-generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This page reviews and resolves the contradictory MNT-250 specification and documents implementing a schedule-branch cycle mode that turns pumps on and opens servos for 30 minutes every two hours without altering midseason behavior, complete with a migration, updated tests, and documentation verified by 666 passing tests while remaining uncommitted on its feature branch pending a commit and pull request.
 type: investigation
 status: stable
@@ -22,6 +22,16 @@ ended in a question mark, and the servo guard precedence was unstated. After fiv
 ticket became an **additive rule in the schedule branch only** — a 30-minute-every-2-hours forced window with a new
 `RelayMode.CYCLE` — leaving midseason untouched. Implemented later the same day on
 `opencode/feature/mnt-250-schedule-cycle-rule`: 666 tests pass.
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the Final-specification precedence and band edges in
+> this page are obsolete. Missing/unusable weather or `outside_temp < -8` now short-circuits to
+> `ANTIFREEZE` *before* manual/cycle handling (via `get_latest_weather()`, not the ageless
+> `Weather.objects.current()`); the bands are 10/17 with the apparent-temperature extension to 20;
+> and the override schedule outranks the cycle rule. The "not committed as of this update" status
+> and the commit/PR follow-up are likewise discharged — the change is in the tree. See the
+> MNT-255 and antifreeze-review pages for the current rule order.
 
 ## Net effect
 
@@ -301,7 +311,8 @@ clock-pinning fixture). Status deliberately left at `In Progress` — no commit,
 
 ## Follow-ups
 
-- Commit and open the PR; only then move MNT-250 to `In Review`.
+- Commit and open the PR; only then move MNT-250 to `In Review`. (Discharged — landed in tree;
+  see the 2026-12-11 note above.)
 - Cross-check whether the real relays carry an all-day `ON` schedule period, in which case the new rule would never
   change their state.
 - Consider whether the cycle should ever be exposed per-relay via `context`, like the MNT-217 schedule dict,

@@ -1,6 +1,6 @@
 ---
 title: 'MNT-218: Split dashboard API'
-generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: MNT-218 split the monolithic core dashboard API into smaller Django-model-grouped endpoints and updated the React frontend to use dedicated per-tile API clients and polling hooks, resolving the issue with a more modular architecture and no follow-ups.
 type: implementation
 status: stable
@@ -252,6 +252,13 @@ The plan involves splitting the existing dashboard API into smaller APIs for eac
 - OpenCode session id: `ses_f324459a3fferXCgTDgZMsnUOO`
 
 ---
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** `odin/tests/views/test_index.py` is listed above as
+> deleted by this PR, which was accurate for that diff — but the file was later re-added and now
+> exists with tests over the `index`/`sw`/`manifest` routes. Do not read the deletion lists as a
+> current file inventory.
 
 ## Follow-ups
 

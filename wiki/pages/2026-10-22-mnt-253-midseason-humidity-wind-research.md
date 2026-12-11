@@ -1,6 +1,6 @@
 ---
 title: MNT-253 — Midseason humidity & wind research
-generated: {by: demetra, at: '2026-10-26T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: MNT-253 investigated how wind and humidity affect midseason relay control and indoor cooling, found that conduction dominates indoor heat loss, and resulted in a merged asymmetric Steadman apparent-temperature gate on the upper midseason edge while keeping the lower edge, missing-data fallback, and antifreeze protection on raw temperature.
 type: investigation
 status: stable
@@ -151,6 +151,7 @@ Rule of thumb per variable: wind is the dominant modifier (−0.7 °C AT per m/s
 6. **Gust refinement (optional, later)** — in this band infiltration correlates with gusts more
    than average wind; candidate variant `ws = max(WINDSP, GUST/2)` or a midseason-only gust
    extension `ws_eff = (WINDSP + GUST) / 2`, gated behind MNT-249 per-circuit settings.
+   (2026-12-11: never implemented — `apparent_temp` uses `wind_speed` only.)
 
 ## Open questions
 
@@ -211,6 +212,8 @@ Summer-night subsample (611 hourly bins, living room CENTAX-01, heating off, no 
 - Implementation PR #44 on `opencode/feature/mnt-253-midseason-updates` — built the **revised
   asymmetric gate** above (not the naive swap): `8 < ta < 15`, plus `15 <= ta < 20 AND AT < 15`,
   antifreeze stays raw-only
+  (Superseded 2026-12-11: the shipped gate is `10 <= ta < 17`, extended by `17 <= ta < 20 AND
+  AT < 17`; the 8/15, AT<15 form is the pre-merge proposal.)
 - Correlation script over the retained `Weather`/`SensorLog` history to validate the band edges.
 - MNT-249 (per-circuit midseason settings) can later take the `AT` thresholds as circuit overrides.
 

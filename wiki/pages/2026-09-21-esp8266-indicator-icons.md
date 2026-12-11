@@ -1,6 +1,6 @@
 ---
 title: 'ESP8266 relay indicators: SVG icons + mode tooltip'
-generated: {by: demetra, at: '2026-10-16T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: Redesigned the ESP8266 dashboard tile relay indicators to use SVG icons for ON/OFF states, grey and red dots for IGNORED/UNKNOWN modes, and a tooltip in place of the one-letter mode block, with all frontend checks and dashboard tests passing and later commits removing the IGNORED state and flipping the ON/OFF icon mapping.
 type: implementation
 status: stable
@@ -57,6 +57,12 @@ dot must not be swallowed by the icon branches:
 > `cecdd76` "Fix relay indicators" (2026-09-23, no wiki page of its own). The live code in
 > `frontend/src/components/tile/Esp8266SensorsTile.tsx:32-35` is `state=ON → cooling`,
 > `state=OFF → heating`. The `IGNORED` / `UNKNOWN` mode branches above are unchanged and still current.
+>
+> **Note 2026-12-11 (Consistency Agent):** the later `OVERRIDE`, `FORCED`, and `ANTIFREEZE` modes
+> also hit neither `switch` branch in `relayIndicator()` — they render by `state` (ON/OFF icon)
+> with the mode shown only in the tooltip. Only `IGNORED`/`UNKNOWN` are special-cased. Live code:
+> `frontend/src/components/tile/Esp8266SensorsTile.tsx:26-41`.
+
 >
 > A new mode, `CYCLE`, now also flows through this helper
 > ([MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md)). It hits neither `switch` branch, so a relay in the

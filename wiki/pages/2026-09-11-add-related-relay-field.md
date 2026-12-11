@@ -1,6 +1,6 @@
 ---
 title: Add self-referential related_relay field to Relay
-generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: A nullable self-referential related_relay foreign key, database migration, and Django admin field were added to the Relay model to link servos to their controlling pumps without regressions, with follow-up pump-state logic and pre-existing test WIP later resolved while optional API exposure remains unimplemented.
 type: implementation
 status: stable
@@ -50,7 +50,8 @@ related_relay: models.ForeignKey[Relay] | None = models.ForeignKey(
 - `null=True, blank=True` — link is optional.
 - `related_name="related_relays"` — reverse accessor for "which relays point at me".
 - Annotation stays unquoted (ruff `UP037`) because the module uses
-  `from __future__ import annotations`.
+  `from __future__ import annotations`. (2026-12-11: that import was removed project-wide in
+  MNT-243; annotations now use native PEP 604/585 syntax directly.)
 
 ## Step 2 — Migration
 

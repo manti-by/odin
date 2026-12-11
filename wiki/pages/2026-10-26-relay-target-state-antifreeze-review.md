@@ -1,6 +1,6 @@
 ---
 title: RelayTargetStateService review — antifreeze fail-safe and rule order
-generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This page documents a code review of a draft rewrite of RelayTargetStateService for the antifreeze fail-safe and rule ordering, detailing how the flawed implementation was corrected with a separate weather mode enum, a shared two-hour weather freshness check, restored manual controls across all relay types, and updated documentation and tests resulting in 539 passing odin tests.
 type: code-review
 status: stable
@@ -193,6 +193,13 @@ Applied 2026-10-26, in the same session as this review:
   freshness cases. Full `odin/` suite: **539 passed**.
 - Docs: the relay bullets in `AGENTS.md` and the fail-safe section of
   [MNT-255: Override by schedule](/pages/2026-10-25-mnt-255-override-by-schedule.md) now describe this rule order.
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** change-list item 4 above ("with the servo inversion
+> inside") lacks the marker the Decisions section carries: the inversion was removed on
+> 2026-11-09, and `get_manual_target_state()` now applies force/override verbatim for every relay
+> type, with no inversion anywhere.
 
 ## Follow-ups
 

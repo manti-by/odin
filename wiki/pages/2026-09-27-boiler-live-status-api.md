@@ -1,6 +1,6 @@
 ---
 title: Boiler tile shows no temperatures — API returns override, not live status
-generated: {by: demetra, at: '2026-09-27T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: The boiler dashboard tile showed missing temperatures because the boiler status API only exposed override setpoints, so the API and frontend tile were updated to return and display live ebusd temperatures, setpoints, and modulation, with all tests and checks passing.
 type: debug
 status: stable
@@ -22,6 +22,14 @@ The dashboard Boiler tile displayed `—` for Flow/Hot water whenever no overrid
 from ebusd via `BoilerStatusService.status()`. Fix: the API now also returns a `status` dict with
 the same live fields as the command, and the tile renders live Flow/Return/Tank temps plus setpoints
 and modulation. No boiler status/mode/temp logic was touched.
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the tile-rendering claims in the TL;DR and Step 3 below
+> are superseded. `BoilerTile.tsx` renders only `FlowTempDesired` ("Flow") and
+> `StorageTempDesired` ("Tank") — no live `FlowTemp`/`ReturnTemp`/`StorageTemp`, no three
+> setpoint rows, and no `ModulationDesired`. The API still returns the full live `status` dict;
+> it is just not displayed. The boiler-logging page states this correctly.
+
 
 ---
 
@@ -123,6 +131,7 @@ the tile.
 - `status` values are raw strings; when ebusd is down they read `error: ...`. The tile renders them
   as `—` via `parseTemp`, but `ModulationDesired`/`Status01`/`Status02` are shown raw and will show
   the error text. Consider mapping errors to `—` uniformly if ebusd outages are common.
+  (Superseded 2026-12-11: `ModulationDesired`/`Status01`/`Status02` are no longer shown at all.)
 - The live `read -f` per field adds up to 9 ebusd round-trips per poll (60 s). Fine now, but a batch
   read would be cheaper if the tile ever drops to a shorter poll interval.
 

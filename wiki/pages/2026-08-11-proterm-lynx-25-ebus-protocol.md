@@ -1,6 +1,6 @@
 ---
 title: Proterm Lynx 25 eBus Protocol Investigation
-generated: {by: demetra, at: '2026-09-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This page investigates the eBus protocol for the Proterm Lynx 25 boiler via ebusd and an ICAR adapter, concluding that initial write rejections were caused by malformed B510 SetMode frames rather than controller pairing requirements and establishing full remote mode and setpoint control using properly framed active-write definitions, flock-synchronized state management, and a periodic refresh timer.
 type: investigation
 status: stable
@@ -463,13 +463,16 @@ string `Vaillant;BAI00;0712;1303`).
   on the boiler, agent re-reads and compares) before any automated `SetMode` write.
 
 > **Note 2026-08-24 (Consistency Agent):** the Python-service follow-up above has since been
-> implemented: `odin/apps/boiler/services.py` (`BoilerService`, flock on `BOILER_LOCK_FILE`)
+> implemented: `odin/apps/boiler/services.py` (`BoilerService` — since renamed and split:
+> `BoilerStatusService` in `odin/apps/boiler/services/status.py`; flock on `BOILER_LOCK_FILE`)
 > plus the `boiler_set` / `boiler_status` management commands, sharing state with
 > `/usr/local/bin/boiler-set` via `BOILER_STATE_FILE`.
 
 ## References
 
-- `/etc/default/ebusd` — daemon options (`--scanconfig -d ens:192.168.1.108:9999`).
+- `/etc/default/ebusd` — daemon options (`EBUSD_OPTS="--enabledefine --scanconfig=08 -d
+  ens:192.168.1.108:9999"` in `configs/ebusd`; corrected 2026-12-11 — the plain `--scanconfig`
+  form above is superseded).
 - ebusd docs: https://github.com/john30/ebusd/
 - ebusd configuration repo: https://github.com/john30/ebusd-configuration
 - Vaillant eBus protocol spec: https://www.pittnerovi.com/jiri/hobby/electronics/ebus/Vaillant_ebus.pdf

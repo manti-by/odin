@@ -1,6 +1,6 @@
 ---
 title: Mock Kafka and systemctl in dashboard tests for CI
-generated: {by: demetra, at: '2026-10-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: The page documents mocking Kafka and systemctl in dashboard tests to remove CI dependencies, which made all 9 dashboard tests pass and reduced full-suite failures from 7 to 0, though Kafka mocking is now obsolete after Kafka’s removal while systemctl mocking remains relevant.
 type: implementation
 status: stable
@@ -61,9 +61,13 @@ Full suite: 7 failed → 0 failed     ✓
 
 > **Note 2026-08-24:** Kafka has since been removed from odin entirely (Redis
 > pub/sub cutover). The `KafkaService.get_relay_data` mock no longer exists;
-> the equivalent CI mock now patches `RedisBus.get_relay_state` in the same
-> test (`odin/tests/views/test_dashboard.py:137`). The class-level
-> `systemd_status` mock is unchanged.
+> the equivalent CI mock now patches `RedisBus.get_relay_latest_message`
+> (`odin/apps/core/redis_bus.py:120`) in `odin/tests/api/test_sensors_dashboard.py`.
+> (Corrected 2026-12-11: there is no `get_relay_state` and no
+> `odin/tests/views/test_dashboard.py` — deleted by MNT-218. `systemd_status()` takes no
+> argument (`odin/apps/core/services.py:10`) and is patched per-test in
+> `odin/tests/api/test_systemd.py`, not at class level; the `systemd_status(service)` call in
+> Step 1 above is likewise historical.)
 
 ---
 

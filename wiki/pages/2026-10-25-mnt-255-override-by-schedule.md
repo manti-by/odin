@@ -1,6 +1,6 @@
 ---
 title: 'MNT-255: Override by schedule'
-generated: {by: demetra, at: '2026-11-09T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This implementation page documents adding time-based relay override schedules with a new OVERRIDE mode, API validation, physical manual state handling, and antifreeze fail-safe precedence for pumps, servos, and valves, resulting in a merged feature verified by 210 relay tests and all 539 Odin tests passing on PostgreSQL.
 type: implementation
 status: stable
@@ -45,6 +45,10 @@ are rejected outright. The override is the same period shape promoted to the top
 Decision order in `RelayTargetStateService.get_target_state()`, band by band:
 
 0. no usable weather, or `outside_temp < -8` → `(ON, ANTIFREEZE)`, `(OFF, ANTIFREEZE)` for a servo
+
+   > **Note 2026-12-11:** for servos a dead/missing sensor answers first — `(OFF, UNKNOWN)` in
+   > `get_servo_target_state()`; antifreeze follows. Step 0 as written holds for pumps (and for
+   > valves it does not apply at all — see the valve sentence below).
 1. `force_state` → `(force_state, FORCED)`, inverted for a servo
 2. **`override_schedule` → `(target_state, OVERRIDE)`** ← new, inverted for a servo
 

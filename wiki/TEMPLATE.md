@@ -1,6 +1,6 @@
 ---
 title: Wiki page template
-generated: {by: demetra, at: '2026-12-02T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This is an uncompleted stable wiki template that defines metadata and section conventions for debug, investigation, code-review, and implementation records, with no session findings or outcome.
 type: Template
 status: stable
@@ -60,7 +60,8 @@ outcome / net effect. Lead with the conclusion, not the chronology.>
 
   ── type: code-review ────────────────────────────────────
       ## Findings                (### numbered; each: **File:**, **Severity:**, problem, **Fix:**)
-      ## Summary table           (| # | Severity | Repo | File | Description |)
+      ## Summary                     (one bullet per finding: severity, repo, file, description;
+                                   no GFM tables — see the umbrella no-tables rule)
 
   ── type: implementation ─────────────────────────────────
       ## Overview

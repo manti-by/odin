@@ -1,6 +1,6 @@
 ---
 title: 'MNT-254: Spin up MCP server in a local network'
-generated: {by: demetra, at: '2026-11-27T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: MNT-254 implemented bearer-authenticated Streamable HTTP network transport on port 7750 for the MCP server alongside systemd deployment, nginx TLS termination, OpenCode configuration, and database column filtering while preserving stdio debugging, with all 894 tests passing.
 type: implementation
 status: stable
@@ -131,6 +131,13 @@ Updated to use remote endpoint with bearer token:
 }
 ```
 
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the `opencode.json` snippet above shows an `https://`
+> endpoint; the currently registered client endpoint is `http://192.168.1.100/mcp`
+> (`opencode.json` in the repo root — nginx terminates TLS on the 443 vhost and proxies `/mcp`
+> there). Treat the snippet as the as-built record, not the current registration.
+
 ## Test Results
 
 All 894 tests pass, including new coverage for:
@@ -146,7 +153,7 @@ Key new test cases:
 
 ```python
 def test_run_network__refuses_to_start_without_a_token(self):
-    with pytest.raises(RuntimeError, match="without MCP_AUTH_TOKEN"):
+    with pytest.raises(RuntimeError, match="MCP_AUTH_TOKEN must be set"):
         asyncio.run(run_network("127.0.0.1", 7750))
 ```
 

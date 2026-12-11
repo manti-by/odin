@@ -1,6 +1,6 @@
 ---
 title: 'MNT-208: Boiler dashboard'
-generated: {by: demetra, at: '2026-09-27T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: MNT-208 implemented a boiler dashboard tile backed by a new GET /api/v1/boiler/status/ endpoint to display boiler mode, override state, target temperature, and the weekly boil schedule, and stabilized it with review fixes for boil-window timing and polling error alerts.
 type: implementation
 status: stable
@@ -19,6 +19,14 @@ related: [2026-09-23-mnt-218-split-dashboard-api.md, 2026-09-27-boiler-live-stat
 The boiler dashboard now displays the current boiler mode, override state, and weekly boil schedule. A new API endpoint was created to fetch this data, and the frontend was updated to display it. The implementation includes error handling and respects session/CSRF requirements.
 
 ---
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the temperature source described below is superseded.
+> The endpoint now also returns the live `status` dict, and the tile's Flow/Tank values come from
+> `status.FlowTempDesired` / `status.StorageTempDesired`, not from the override-derived
+> `target_temp`/`hwc_temp`. See [Boiler tile shows no temperatures — API returns override, not live
+> status](/pages/2026-09-27-boiler-live-status-api.md).
 
 ## Overview
 

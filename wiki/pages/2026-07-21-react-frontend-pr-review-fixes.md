@@ -1,6 +1,6 @@
 ---
 title: React frontend PR review — apply CodeRabbit + coding-guideline fixes
-generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: 'This page documents the review fixes applied to React frontend PR #14, including backend refactors, frontend bug fixes, test improvements, and CI integration, resulting in 236 passing backend tests and clean lint, type-check, and build results.'
 type: implementation
 status: stable
@@ -92,9 +92,16 @@ bun run build (tsc -b && vite build)                      → succeeds, dist/ ge
 
 ---
 
+
+>
+> **Note 2026-12-11 (Consistency Agent):** "236 passed" above is the 2026-07-21 snapshot; the
+> suite has since grown past 500 test functions under `odin/tests/`. The security follow-up below
+> also names a deleted view — see its inline correction.
+
 ## Follow-ups
 
-- **Not fixed, by direction (security, low priority for an internal dashboard):** `DashboardView`/`LogsView` remain fully unauthenticated (`AllowAny`, no throttle on `LogsView`), exposing `error_logs`/`systemd_status` — this behavior predates the React migration (same in master's old template-rendered `index_view`), just newly exposed as a clean JSON API.
+- **Not fixed, by direction (security, low priority for an internal dashboard):** `LogErrorsView`/`SystemdStatusView` (the split successors of the deleted `DashboardView`;
+  `LogsView` itself is create-only) remain fully unauthenticated (`AllowAny`), exposing `error_logs`/`systemd_status` — this behavior predates the React migration (same in master's old template-rendered `index_view`), just newly exposed as a clean JSON API.
 - **Not addressed this session:** zero frontend test suite (no Vitest/RTL installed), no top-level `ErrorBoundary` in `App.tsx`, `/styleguide` dev-tool route still ships in the production router unconditionally.
 
 ## References

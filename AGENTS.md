@@ -20,7 +20,8 @@ It uses Django 6 with Django REST Framework, PostgreSQL, Redis, and modern Pytho
   OMDb metadata cache capped at the free tier, Russian yt-dlp trailers in `/var/lib/odin/trailers`);
   the read API in `./odin/api/v1/video/` serves metadata and answers `stream/` / `trailer/` with
   `X-Accel-Redirect` for nginx. Settings: `VIDEO_MEDIA_DIRS`, `VIDEO_TRAILERS_DIR`,
-  `VIDEO_SCAN_INTERVAL`, `VIDEO_SCAN_BATCH_SIZE`, `VIDEO_FETCH_MAX_ATTEMPTS`, `OMDB_API_KEY`
+  `VIDEO_SCAN_INTERVAL`, `VIDEO_SCAN_BATCH_SIZE`, `VIDEO_FETCH_MAX_ATTEMPTS`,
+  `VIDEO_OMDB_DAILY_LIMIT`, `OMDB_API_KEY`
   (`odin/settings/base.py`); nginx exposes the internal `/video/source/` and `/video/trailers/`
   locations named by `VIDEO_NGINX_MEDIA_URL` / `VIDEO_NGINX_TRAILERS_URL`
 - Tests in `./odin/tests/`
@@ -166,9 +167,10 @@ uv run pytest mcp_server/tests/ odin/
 uv run pytest --cov=odin --cov-report=term-missing odin/
 ```
 
-Makefile targets (`make ci` = `install check django-checks test test-mcp`, `Makefile:83`; CI runs the
-same steps directly from `.github/workflows/checks.yml`, plus a separate `frontend-checks` job that
-runs Biome, `tsc` and the production build):
+Makefile targets (`make ci` = `install check django-checks test test-mcp`, `Makefile:83`; CI
+mirrors most steps directly in `.github/workflows/checks.yml` — `uv sync --locked`, pre-commit
+run `--all-files`, the Django checks, and both pytest suites in one step — but does **not** run
+`ty check`; a separate `frontend-checks` job runs Biome, `tsc` and the production build):
 
 ```bash
 make test        # pytest over odin/ only
@@ -179,6 +181,8 @@ make ci          # the full CI pipeline, in order
 PostgreSQL must be running for `make test` — `test.py` inherits the Postgres config from `base.py`
 and every DB-backed test errors with `OperationalError` otherwise. `make django-checks` uses the
 in-memory SQLite settings and needs no server; `mcp_server/tests/` needs no database at all.
+Inside the platform compose network the suite instead points at Postgres/Redis via `DB_HOST` /
+`DB_*` env vars (`odin/settings/test.py:22`); `POSTGRES_*` / `REDIS_URL` win whenever they are set.
 
 ### Code Quality
 
@@ -252,8 +256,8 @@ def queue_sync_sensor_data(sensor_id: str):
 - Live jobs: `update_weather` (30 min), `update_voltage` (5 min), `update_exchange_rates` (4 h),
   `fetch_traffic` (15 min), `log_boiler_status` (1 h, enqueued on the RQ `default` queue).
   `video_scan` (`VIDEO_SCAN_INTERVAL`, 1 min) is commented out at the end of `scheduler.py`
-  (disabled in the working tree as of 2026-11-11) — run `video_scan` manually until it is
-  re-enabled. `update_boiler_mode` is commented out (disabled 2026-09-22, MNT-216 pending) — the
+  (`scheduler.py:82-89`) — run `video_scan` manually until it is re-enabled.
+  `update_boiler_mode` is commented out (disabled 2026-09-22, MNT-216 pending) — the
   boiler controller does not run periodically.
 
 ```python
@@ -304,6 +308,14 @@ def schedule_update_weather():
   reads the posted rows back with `_collect_periods()` / `_parse_override_periods()`, writes
   `context["schedule"]` / `context["override_schedule"]`, then publishes the recomputed
   `(state, mode)` pair.
+- Batch force actions (CH-22): the relay admin actions `force_on` / `force_off` /
+  `clear_force_state` share `_apply_force_state()` (`odin/apps/relays/admin.py:217`), which in
+  one transaction snapshots each relay, saves `force_state`, and logs synchronously via
+  `RelayLogService.log_change()` — unlike `save_model`, it *does* log. Control messages are
+  published only after the transaction commits, with the freshly computed `(state, mode)` pair;
+  failed publishes are collected and surfaced via `message_user`. The consumer then logs the
+  resulting state/mode transition separately, so one batch force can produce two `RelayLog` rows
+  per relay (force-state change + applied transition).
 - Force and override share one helper, `RelayTargetStateService.get_manual_target_state()`
   (`odin/apps/relays/services.py:232`), which returns `(state, mode)` or `None` and applies the
   state verbatim (no servo inversion). Every type calls it in the same position, so an unsupported
@@ -339,7 +351,7 @@ hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the who
   envelope. Both call sites publish the **freshly computed** pair, not the stored column: the API
   view recomputes it in `perform_update` and passes the acting user
   (`odin/api/v1/relays/views.py:78`); `RelayAdmin.save_model` publishes
-  `obj.get_target_state()` (`odin/apps/relays/admin.py:209`). Passing `obj.mode` there would send a
+  `obj.get_target_state()` (`odin/apps/relays/admin.py:210`). Passing `obj.mode` there would send a
   stale mode next to a fresh state.
 - The `consumer` command applies both `state` and `mode` from a `RELAY_STATE_UPDATE` envelope
   (`odin/apps/core/management/commands/consumer.py:134-148`); coruscant echoes the mode it read from
@@ -480,7 +492,7 @@ class Sensor(models.Model):
 - Use mocks for external services and slow dependencies
 - Test error handling and validation logic
 - Use meaningful test names that describe the scenario
-- Test settings (`odin/settings/test.py:12`) use an MD5 password hasher for speed
+- Test settings (`odin/settings/test.py:15`) use an MD5 password hasher for speed
 
 ### Testing Patterns
 
@@ -633,16 +645,19 @@ Frontend checks are not part of pre-commit; they run via `make frontend-check`
 - Boiler/eBUS services: `ebusd` (must run with `--enabledefine --scanconfig=08`) and
   `boiler-refresh.timer` (must be **enabled**; re-sends the last boiler override every 60 s)
 - Use systemd for service management
-- `make deploy` builds the SPA (`make frontend`) before `collectstatic` and
-  reloads nginx, so the React build artifacts are always served fresh
+- `make deploy` pulls, syncs deps, builds the SPA (`make frontend`), migrates, and restarts
+  services (restart reloads nginx). It does **not** run `collectstatic` — run `make static`
+  separately when staticfiles change; the SPA itself is served from `frontend/dist/`
 - The MCP server runs on the ODIN host as the `mcp.service` systemd unit (`configs/mcp.service`), bound to
   `127.0.0.1:7750`; nginx terminates TLS on the existing 443 vhost and proxies `/mcp` to it, so the
   bearer token never crosses the LAN in cleartext. `make restart` installs the unit with
   `install -m 644` and enables it before restarting, since a unit file in the checkout is not
-  registered with systemd. The public `http://192.168.1.100/mcp` endpoint is
-  registered in `opencode.json`. The network transport refuses to start without `MCP_AUTH_TOKEN` (from
-  the unit's `.env`); the client sends the same value as `Authorization: Bearer …` via
-  `{env:MCP_AUTH_TOKEN}`. Do not expose port 7750 outside the host — nginx is the only LAN ingress.
+  registered with systemd. The public `https://odin.manti.by/mcp` endpoint is
+  registered in `opencode.json` (plain `http://192.168.1.100/mcp` hits Django, not the MCP
+  server). The network transport refuses to start without `MCP_AUTH_TOKEN` (from the unit's
+  `.env`); the client sends the same value as `Authorization: Bearer …` via
+  `{env:MCP_AUTH_TOKEN}`. Do not expose port 7750 outside the host — nginx on 443 is the only
+  ingress to the MCP server.
   The database tool's column allow-list deliberately excludes Django session keys/expiry/blobs.
   For local debugging use `uv run python -m mcp_server.main --transport stdio`
 

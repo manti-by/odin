@@ -1,6 +1,6 @@
 ---
 title: 'MNT-206: Boiler mode controller'
-generated: {by: demetra, at: '2026-09-25T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: MNT-206 refactored the monolithic boiler service into a modular package and implemented BoilerModeService to determine target boiler modes from aggregated pump states and outside temperature, resolving the ticket while deferring mode application and test updates to later follow-ups.
 type: implementation
 status: stable
@@ -44,6 +44,15 @@ Decision matrix (`t` is the current outside temperature, °C):
 
 Pump aggregation (`get_pumps_state`): no active pumps -> UNKNOWN; all pumps OFF -> OFF; any pump ON -> ON. Servo states
 are no longer consulted, and `BoilerMode.OFF` / `BoilerMode.CLEAR_OVERRIDE` are currently unreturned.
+>
+> **Note 2026-12-11 (Consistency Agent):** three details above have moved. (1) There is no
+> `__init__` preloading `Weather.objects.current()`; `BoilerModeService` calls
+> `get_latest_weather()` (`odin/apps/weather/services.py`) — temperature required, `period` within
+> two hours either way, `synced_at` within two hours. (2) `BoilerMode` now lives in
+> `odin/apps/boiler/models.py` and is re-exported by `services/mode.py`. (3) Pump aggregation
+> returns `ON` for every non-empty, not-all-OFF state — UNKNOWN-only or UNKNOWN+OFF also yields
+> `ON`, which the matrix above does not predict.
+
 
 ## Changed files
 
