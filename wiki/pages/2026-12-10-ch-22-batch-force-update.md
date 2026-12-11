@@ -58,20 +58,14 @@ Key points:
 ```python
 failed: list[str] = []
 for relay_id, state, mode in pairs:
-    published = RedisBus.publish_relay_control(
-        relay_id=relay_id, state=state, mode=mode, user=user
-    )
+    published = RedisBus.publish_relay_control(relay_id=relay_id, state=state, mode=mode, user=user)
     if not published:
         logger.error(f"Failed to publish relay control message to Redis for relay {relay_id}")
         failed.append(relay_id)
 
 self.message_user(request, f"{_('Relays updated')}: {len(pairs)}", messages.SUCCESS)
 if failed:
-    self.message_user(
-        request, 
-        f"{_('Failed to publish relay control message')}: {', '.join(failed)}", 
-        messages.ERROR
-    )
+    self.message_user(request, f"{_('Failed to publish relay control message')}: {', '.join(failed)}", messages.ERROR)
 ```
 
 ## Step 3 — Add admin actions
@@ -84,10 +78,12 @@ def force_on(self, request: HttpRequest, queryset: QuerySet) -> None:
     """Force every selected relay to ON."""
     self._apply_force_state(request, queryset, RelayState.ON.value)
 
+
 @admin.action(description=_("Force OFF"), permissions=["change"])
 def force_off(self, request: HttpRequest, queryset: QuerySet) -> None:
     """Force every selected relay to OFF."""
     self._apply_force_state(request, queryset, RelayState.OFF.value)
+
 
 @admin.action(description=_("Clear forced state"), permissions=["change"])
 def clear_force_state(self, request: HttpRequest, queryset: QuerySet) -> None:
