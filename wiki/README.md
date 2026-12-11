@@ -1,6 +1,6 @@
 ---
 title: odin Wiki
-generated: {by: demetra, at: '2026-12-02T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: The page describes Odin’s wiki as a persistent, session-based knowledge base and establishes stable conventions for page layout, naming, OKF v0.2 frontmatter, and cross-linking, including specific legacy exceptions.
 type: Reference
 status: stable
@@ -46,16 +46,21 @@ Every page declares a `type` in its frontmatter. The template lists the recommen
 - `code-review` - Findings against a diff or branch. Numbered findings + summary table.
 - `implementation` - A set of changes that were made. Steps with before/after + test results.
 
+The meta files are the exceptions: `README.md`/`QUESTIONS.md` use type `Reference`,
+`TEMPLATE.md` uses `Template`, and `INDEX.md` uses `Index`.
+
 ## Frontmatter
 
 Every page is an OKF v0.2 concept with YAML frontmatter (see `TEMPLATE.md`). This is what makes
 the wiki machine-queryable — you can grep for a ticket, a service, or a tag across all pages.
 
-- `title`, `generated`, `description`, `type`, `status`, `session_id` - always set.
+- `title`, `generated`, `description`, `type`, `status`, `session_id` - always set on concept
+  pages (the meta files omit `session_id`).
 - `generated` - `{ by: demetra, at: <ISO 8601 UTC> }`, the page's last meaningful change.
 - `description` - one sentence generated from the page contents.
 - `status` - one of `draft`, `stable`, `deprecated`.
-- `services`, `branch`, `tickets`, `tags` - set what applies; leave empty (`[]` / `-`) otherwise.
+- `services`, `branch`, `tickets`, `tags` - set what applies on concept pages; leave empty
+  (`[]` / `-`) otherwise (the meta files omit these fields entirely).
 - `related` - filenames of pages this one links to. Keep it in sync with the markdown links in the body.
 
 ## Cross-linking
@@ -75,8 +80,9 @@ on the same subsystem.
 
 ## Legacy exceptions
 
-The no-GFM-tables rule in the umbrella `AGENTS.md` landed on 2026-08-24. Four pages predate it and
-still contain tables: `2026-07-16-fix-type-errors-ci-flow`, `2026-07-16-github-pr-webhooks-search`,
-`2026-07-16-merge-rebase-pr-comment-handlers`, `2026-08-11-proterm-lynx-25-ebus-protocol`. They are
+The no-GFM-tables rule in the umbrella `AGENTS.md` landed on 2026-08-24. Three pages predate it and
+still contain tables: `2026-07-16-fix-type-errors-ci-flow`, `2026-07-16-merge-rebase-pr-comment-handlers`
+(the survivor of the 2026-12-11 dedup merge of the three 2026-07-16 GitHub/PR search write-ups),
+`2026-08-11-proterm-lynx-25-ebus-protocol`. They are
 left as written - they were correct when authored, and the eBus payload tables lose information as
 bullet lists. Do not reformat them in a consistency pass; new pages must follow the rule.

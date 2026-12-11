@@ -4,7 +4,7 @@
     "servers": {
       "ODIN": {
         "type": "remote",
-        "url": "http://192.168.1.100/mcp",
+        "url": "https://odin.manti.by/mcp",
         "oauth": false,
         "headers": { "Authorization": "Bearer {env:MCP_AUTH_TOKEN}" }
       },

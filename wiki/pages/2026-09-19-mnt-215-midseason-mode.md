@@ -1,6 +1,6 @@
 ---
 title: 'MNT-215: Midseason mode'
-generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This page documents the MNT-215 implementation of midseason relay mode, configuring pumps to cycle during daytime hours while keeping servos unconditionally open, removing the ignored relay state, and switching test settings to MD5 password hashing, resulting in all 58 relay tests passing and full suite runtime dropping from 82 seconds to 4 seconds.
 type: implementation
 status: stable
@@ -67,6 +67,15 @@ Makefile                                        |   7 +-
 
  8 files changed, 245 insertions(+), 18 deletions(-)
 ```
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the band edges in the Refinements/Implementation Steps
+> below (`8 < outside_temp < 15` servo/pump branches) are superseded — the shipped bands are
+> 10/17 °C on the raw temperature, extended to 20 °C by the Steadman apparent temperature
+> (`MIDSEASON_TEMP_MIN`/`SUMMER_TEMP_MIN`/`MIDSEASON_EXTENDED_TEMP_MAX` in
+> `odin/apps/relays/services.py`). The cadence notes above remain current. See the MNT-253 and
+> MNT-255 pages.
 
 ## Build plan
 

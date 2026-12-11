@@ -1,6 +1,6 @@
 ---
 title: 'MNT-226: Relay state log'
-generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: MNT-226 implemented a RelayLog model and RelayLogService to record relay state, mode, force-state, and context changes across the API, admin, and Redis consumer, completing the feature with a migration, passing tests, and documentation while later reviews noted potential drift between logged stored modes and live-computed API modes.
 type: implementation
 status: stable
@@ -117,6 +117,14 @@ Create a `RelayLogService` class in `odin/apps/relays/services.py` with a `log_c
 - OpenCode session id: `ses_f16739d48ffen6HyahSVMY3X25`
 
 ---
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the logging call-site claims above ("consumer and
+> `perform_update` only" / admin is publish-only) are superseded by CH-22: the relay admin's
+> batch force actions (`_apply_force_state` in `odin/apps/relays/admin.py`) now also log
+> synchronously via `RelayLogService.log_change()`. `Relay.refresh_state()` persists state+mode
+> with deliberately no `RelayLog` row — unchanged.
 
 ## Follow-ups
 

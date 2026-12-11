@@ -1,6 +1,6 @@
 ---
 title: Sensor Model QuerySet and Manager Investigation
-generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This investigation documents the Sensor model, its queryset filters and manager proxies, and latest-log-per-sensor querying, finding no code changes or follow-ups were needed while noting that later work converted relations to foreign keys, denormalized readings, and replaced the original current() subquery with PostgreSQL DISTINCT ON.
 type: investigation
 status: stable
@@ -27,6 +27,13 @@ Investigated `Sensor` model, `SensorQuerySet`, and `SensorManager` in `odin/apps
 > `SensorLogManager.current()` now uses `.distinct("sensor")` (PostgreSQL `DISTINCT ON`) at
 > `odin/apps/sensors/models.py:130-131` rather than the subquery described under `SensorLogManager`
 > below (verified 2026-09-29).
+>
+> **Note 2026-12-11 (Consistency Agent):** "`SensorLog.sensor_id` is now an FK" above is
+> shorthand — the FK attribute is `sensor`, pointing at the `Sensor` PK; `sensor_id` survives
+> only as the string in the ingest API contract (unknown IDs are stored with `sensor=None`).
+> Body line refs have also drifted: `SensorType` is at `models.py:17-19`, `SensorQuerySet` at
+> `:22-33`, `SensorManager` at `:36-44`, and `SensorLogManager.current()` at `:127-129`.
+
 
 ---
 

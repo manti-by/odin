@@ -1,6 +1,6 @@
 ---
 title: Fix type errors and verify CI flow
-generated: {by: demetra, at: '2026-08-24T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: The page documents fixing nine ty type errors across five files and two test stubs for non-debug mode, resulting in a clean type check and a fully passing 193-test CI run after configuring PostgreSQL, Redis, and sourcing the environment file.
 type: implementation
 status: stable
@@ -92,9 +92,19 @@ Round 3 details:
 
 ---
 
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the 193/193 count and the `make ci` shape above are
+> 2026-07-16 snapshots. CI no longer invokes `make ci`: `.github/workflows/checks.yml` runs the
+> `odin/` and `mcp_server/` pytest suites separately (512 and 205 test functions respectively as
+> of this pass, before parametrization), and `make ci` itself is now
+> `install check django-checks test test-mcp`. `make check` is `frontend-check` + `git add .` +
+> `ty check` + pre-commit.
+
 ## Follow-ups
 
-- None — all type errors fixed and `make ci` is 193/193 green.
+- None at the time — all type errors fixed and `make ci` was 193/193 green (see the
+  2026-12-11 note above).
 
 ## References
 

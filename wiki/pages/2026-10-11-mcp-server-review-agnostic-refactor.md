@@ -1,6 +1,6 @@
 ---
 title: MCP server review and project-agnostic refactor
-generated: {by: demetra, at: '2026-11-26T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: 'This page documents the review and project-agnostic refactor of Odin''s MCP server, fixing critical path, docstring search, caching, validation, security, and log-handling bugs alongside wiki and AGENTS.md updates, resulting in all eight PR #41 review threads being resolved with 621 tests and all quality checks passing.'
 type: code-review
 status: stable
@@ -258,11 +258,17 @@ different scopes — search matrix vs. WebPush surface catalogue. Per the skill,
 cross-linked rather than merged, and both were already linked in both directions. **Nothing merged,
 nothing deleted.**
 
+> **Update 2026-12-11:** a later dedup run merged all three 2026-07-16 GitHub/PR search write-ups
+> into `2026-07-16-merge-rebase-pr-comment-handlers.md` and deleted the other two, on the evidence
+> that they were added in a single commit from sequential session IDs — the same investigation
+> recorded three times. The paragraph above is the 2026-10-12 record and is left as written.
+
 ### Wiki consistency — 2 stale claims fixed, 24 one-way links repaired
 
 **MNT-215 midseason predicate was superseded.** It stated `self.now.hour % 3 == 0` as live. Current
-code is `hour >= 6 and hour % 2 == 0 and minute < 30` (`odin/apps/relays/services.py:107`, shifted from
-`:101` by the MNT-250 schedule cycle on 2026-10-16). Annotated with a dated note and cross-linked both ways.
+code is `hour >= 6 and hour % 2 == 0 and minute < 30`
+(`odin/apps/relays/services.py:141-147` and `:267` as of 2026-12-11, shifted from `:101` by the
+MNT-250 schedule cycle on 2026-10-16). Annotated with a dated note and cross-linked both ways.
 
 **Kafka page described a removed subsystem.** `2026-07-17-mock-kafka-systemctl-in-tests` presents
 `KafkaService` as a live obstacle; Kafka was removed from the project entirely (no `KafkaService`, no
@@ -271,10 +277,12 @@ code is `hour >= 6 and hour % 2 == 0 and minute < 30` (`odin/apps/relays/service
 aggregate dashboard view the mocks targeted is gone.
 
 Two claims that *looked* stale were verified accurate and left alone: `update_boiler_mode` genuinely
-is commented out (`scheduler.py:40`), and the boiler API genuinely returns a `status` dict
+is commented out (`scheduler.py:57-79`; line 40 is now the hourly `log_boiler_status` job), and
+the boiler API genuinely returns a `status` dict
 (`serializers.py:15`).
 
-**24 cross-links were one-way.** The README requires double-bracket body links and `related:`
+**24 cross-links were one-way.** The README then required double-bracket body links (converted
+to titled Markdown links by the 2026-12-01 OKF migration) and `related:`
 frontmatter to stay in sync; 24 edges pointed a single direction, so the graph was largely one-way.
 All 28 pages now pass a schema + link + reciprocity check.
 

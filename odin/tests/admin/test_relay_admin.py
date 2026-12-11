@@ -364,7 +364,7 @@ class TestRelayAdminBatchForceState:
         )
 
     def test_force_on_persists_and_publishes_forced_state(self, client: MagicMock) -> None:
-        """Forcing ON stores the state, publishes it and leaves the audit row to the consumer."""
+        """Forcing ON stores the state, publishes it and audits the forced-state transition itself."""
         client.force_login(self.user)
 
         with (
@@ -378,7 +378,11 @@ class TestRelayAdminBatchForceState:
         mock_publish.assert_called_once_with(
             relay_id=self.relay.relay_id, state=RelayState.ON, mode=RelayMode.FORCED, user=self.user
         )
-        assert RelayLog.objects.count() == 0
+        log = RelayLog.objects.get()
+        assert log.relay == self.relay
+        assert log.old_force_state is None
+        assert log.new_force_state == RelayState.ON
+        assert log.updated_by == self.user
 
     def test_force_off_persists_and_publishes_forced_state(self, client: MagicMock) -> None:
         """Forcing OFF stores OFF and publishes it with the forced mode."""

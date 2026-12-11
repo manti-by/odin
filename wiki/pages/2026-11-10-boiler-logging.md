@@ -1,6 +1,6 @@
 ---
 title: Boiler logging — hourly mode and setpoint snapshots
-generated: {by: demetra, at: '2026-11-25T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: CH-9 added an hourly BoilerLog snapshot of the boiler mode and setpoints via a BoilerLog model, shared state reader, service, management command and RQ-backed scheduler job, later extended with live eBus setpoint fallback, a full JSON eBus status context, Django admin registration, and deletion of 44 historical NULL rows, with all 646 tests, 226 MCP tests and quality checks passing.
 type: implementation
 status: stable
@@ -159,7 +159,8 @@ def get_current_state() -> BoilerState:
 
 `BoilerStatusView` still builds `mode` / `target_temp` / `hwc_temp` from this helper, so the API and
 the log cannot drift. The view keeps its own `BoilerStatusService()` for `override_active`,
-`override_updated_at()`, `is_alive()` and `status()`, so the override file is read twice per request
+`override_updated_at()`, `is_alive()` and `status()`, so the override file is read at least three times per request
+(view, `get_current_state()`, `get_current_mode()`; a fourth if `get_target_mode()` is reached)
 — harmless, since `_save_state` writes it atomically with `os.replace`. Leaving the helper alone
 keeps the API contract stable; only the log needs live values.
 

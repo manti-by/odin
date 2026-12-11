@@ -1,6 +1,6 @@
 ---
 title: Relay log consumer — review and fixes
-generated: {by: demetra, at: '2026-10-16T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: A review of moving relay-log creation into the Redis consumer identified six issues, five of which were resolved through state validation, corrected user attribution and system-user fallback, dead-code and docstring cleanup, and test updates while preserving the intended asynchronous admin logging behavior, resulting in 391 passing tests with Ruff and ty checks clean.
 type: implementation
 status: stable
@@ -199,6 +199,14 @@ REDIS_BUS_USER_ID = int(os.getenv("REDIS_BUS_USER_ID", 2))
 - `odin/tests/services/test_relay_log.py`
 
 ---
+
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the logging call-site claims above ("consumer and
+> `perform_update` only" / admin is publish-only) are superseded by CH-22: the relay admin's
+> batch force actions (`_apply_force_state` in `odin/apps/relays/admin.py`) now also log
+> synchronously via `RelayLogService.log_change()`. `Relay.refresh_state()` persists state+mode
+> with deliberately no `RelayLog` row — unchanged.
 
 ## Follow-ups
 

@@ -1,6 +1,6 @@
 ---
 title: Silk profiler unreachable — SPA catch-all shadows /silk/
-generated: {by: demetra, at: '2026-09-24T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: This page diagnoses why the local Django admin and Silk profiler were unreachable due to a stopped dev server and an SPA catch-all route shadowing /silk/, and records that starting the server and excluding silk from the catch-all lookahead restored both admin login and the Silk profiler pages.
 type: debug
 status: stable
@@ -133,12 +133,15 @@ Verified after restarting `runserver`:
 - `runserver` binds `127.0.0.1` only. `http://localhost:8000` works, but `http://[::1]:8000` and
   `http://<hostname>:8000` are refused. Use `runserver 0.0.0.0:8000` for LAN/hostname access.
 - The `silk` app/middleware/url wiring is uncommitted working-tree change; commit alongside the fix.
+  (Discharged 2026-12-11: the wiring is in-tree — `odin/settings/dev.py`, `odin/urls.py`, and the
+  `django-silk` dependency in `pyproject.toml`.)
 
 ---
 
 ## Follow-ups
 
-- Commit the `odin/urls.py` exclusion fix together with the `dev.py` silk wiring.
+- Commit the `odin/urls.py` exclusion fix together with the `dev.py` silk wiring. (Done —
+  both landed; verified 2026-12-11.)
 
 ## References
 

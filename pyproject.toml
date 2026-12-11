@@ -10,7 +10,7 @@ authors = [{ name = "Alexander Chaika", email = "manti.by@gmail.com" }]
 
 dependencies = [
     "asyncpg>=0.32.0",
-    "django>=6.0.10,<6.1.0",
+    "django>=6.0.11,<6.1.0",
     "django-apscheduler>=0.7.0,<1.0.0",
     "django-command-log>=2.3.0,<2.4.0",
     "django-redis>=6.0.0,<7.0.0",
@@ -26,13 +26,13 @@ dependencies = [
     "pywebpush>=2.5.0,<3",
     "redis>=5.3.1,<6",
     "requests>=2.34.2,<3",
-    "ruff>=0.17.6",
-    "selenium>=4.54.0,<5",
+    "ruff>=0.17.7",
+    "selenium>=4.55.0,<5",
     "setuptools>=84.2.1",
     "tinytag>=2.3.2,<3",
-    "ty>=0.0.110",
-    "uvicorn[standard]>=0.54.0,<1",
-    "yt-dlp>=2026.11.23",
+    "ty>=1.4.0",
+    "uvicorn[standard]>=0.56.0,<1",
+    "yt-dlp>=2026.12.6",
 ]
 
 [dependency-groups]

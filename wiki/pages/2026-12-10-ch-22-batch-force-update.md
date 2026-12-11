@@ -1,6 +1,6 @@
 ---
 title: 'CH-22: Batch force update'
-generated: {by: demetra, at: '2026-12-10T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: Added three Django admin actions (`force_on`, `force_off`, `clear_force_state`) to batch-update relay forced states, ensuring atomic persistence, audit logging, and Redis publication of state changes while fixing an audit gap.
 type: implementation
 status: stable
@@ -100,6 +100,18 @@ if (platform_db_host := os.getenv("DB_HOST")) and not os.getenv("POSTGRES_HOST")
 - Type checks and formatting pass
 
 The one failure is `test_force_on_persists_and_publishes_forced_state` asserting `RelayLog.objects.count() == 0` — this documents the old behavior where forced-state changes weren't audited. The new correct behavior creates one log row per changed relay.
+
+>
+> **Note 2026-12-11 (Consistency Agent):** the two Test Results bullets above contradict each
+> other, and the contradiction is still live in the tree.
+> `test_force_on_persists_and_publishes_forced_state` (`odin/tests/admin/test_relay_admin.py`)
+> still asserts `RelayLog.objects.count()
+> == 0` with a docstring saying the audit row is left to the consumer — but `_apply_force_state`
+> now logs synchronously via `log_change()` before publishing, so that assertion fails (count is
+> 1). The "update the failing test" follow-up below is therefore still open, not discharged.
+> Also, "one log row per changed relay" / "mirrors `RelayAdmin.save_model`" is incomplete:
+> `save_model` does not log at all (publish only); the batch helper logs the force-state change
+> synchronously *and* the consumer logs the state/mode transition again after the publish.
 
 ## Follow-ups
 

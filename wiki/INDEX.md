@@ -1,6 +1,6 @@
 ---
 title: odin Wiki — Index
-generated: {by: demetra, at: '2026-12-10T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: The Odin Wiki Index is a stable, newest-first and topic-organized catalog consolidating the findings and outcomes of project investigations, implementations, and fixes across relays, boilers, the dashboard, sensors, CI, MCP and wiki tooling, and video.
 type: Index
 status: stable
@@ -43,7 +43,7 @@ _Newest first._
 - [Midseason pump cadence — 30 minutes every 2 hours](pages/2026-10-11-midseason-pump-cadence-30min.md) — Changed the midseason pump duty cycle from 1 hour every 3 hours to 30 minutes every 2 hours (6:00–6:30, 8:00–8:30, …), keeping the night guard and the always-open servo rule (98 passed) (2026-10-11)
 - [Relay log consumer — review and fixes](pages/2026-09-29-relay-log-consumer-fixes.md) — Reviewed the move of relay-log creation into the Redis consumer: fixed the system-user fallback, added state validation, updated docstrings, and migrated the tests that still called the removed `apply_target_state()` (391 passed) (2026-09-29)
 - [MNT-226: Relay state log](pages/2026-09-28-mnt-226-relay-state-log.md) — Added the `RelayLog` model and `RelayLogService` (`snapshot()` + `log_change()`) with migration 0010, logging relay state, mode, force state and context from the API and the Redis consumer; admin save only publishes and the consumer writes the audit row (2026-09-28)
-- [Boiler tile shows no temperatures — API returns override, not live status](pages/2026-09-27-boiler-live-status-api.md) — `GET /api/v1/boiler/status/` returned only override-derived setpoints, so the tile showed `—` in panel mode; the API now also returns the same live ebusd fields as `boiler_status` and the tile renders Flow/Return/Tank temps (2026-09-27)
+- [Boiler tile shows no temperatures — API returns override, not live status](pages/2026-09-27-boiler-live-status-api.md) — `GET /api/v1/boiler/status/` returned only override-derived setpoints, so the tile showed `—` in panel mode; the API now also returns the same live ebusd fields as `boiler_status` and the tile renders the `FlowTempDesired`/`StorageTempDesired` setpoints (the live fields are returned by the API but not displayed by the tile) (2026-09-27)
 - [Silk profiler unreachable — SPA catch-all shadows /silk/](pages/2026-09-24-silk-route-spa-catchall-shadow.md) — Local dev server was down, and `/silk/` also served the SPA `index.html` because the catch-all `re_path` didn't exclude `silk`; added `silk(?:$|/)` to the lookahead (2026-09-24)
 - [Sensor relation FKs and denormalized readings](pages/2026-09-24-sensor-fks-and-denormalized-readings.md) — Migrated `SensorLog.sensor`, `Sensor.relay`, and `Sensor.linked_sensor` from char columns to nullable FKs, dropped the legacy `*_old` columns, and cached `temp`/`humidity` on `Sensor`; `is_alive` now reads `updated_at` (2026-09-24)
 - [MNT-218: Split dashboard API](pages/2026-09-23-mnt-218-split-dashboard-api.md) — Split the aggregate dashboard API into per-model endpoints under `odin/api/v1/` and moved the SPA to per-tile hooks/APIs; removed the old `core/dashboard/` view, serializer, and services (2026-09-23)
@@ -63,9 +63,7 @@ _Newest first._
 - [React frontend PR review — apply CodeRabbit + coding-guideline fixes](pages/2026-07-21-react-frontend-pr-review-fixes.md) — Reviewed the React frontend migration + PR #14 CodeRabbit comments; applied non-security fixes and coding-guideline cleanups, and wired frontend checks into CI/Makefile (2026-07-21)
 - [Mock Kafka and systemctl in dashboard tests for CI](pages/2026-07-17-mock-kafka-systemctl-in-tests.md) — Mocked the Kafka relay refresh and `systemd_status` in dashboard tests to stop `NoBrokersAvailable`/`FileNotFoundError` on CI; Kafka was later replaced by Redis (2026-07-17)
 - [Sensor Model QuerySet and Manager Investigation](pages/2026-07-16-sensor-model-queryset-manager.md) — Investigation of `Sensor`, `SensorQuerySet`/`SensorManager`, and `SensorLogManager.current()`; the model has since moved to FKs and denormalized readings (2026-07-16)
-- [Codebase search — GitHub/PR webhooks and notifications](pages/2026-07-16-github-pr-webhooks-search.md) — Exhaustive search found no GitHub integration, PR processing, or notification mark-as-read logic in the codebase (2026-07-16)
-- [Merge/Rebase PR Comment Handlers — Not Found](pages/2026-07-16-merge-rebase-pr-comment-handlers.md) — Exhaustive search found no GitHub PR/webhook or notification read-state code (2026-07-16)
-- [PR merge/rebase comment listener marks as read despite errors](pages/2026-07-16-merge-rebase-pr-comment-listener.md) — Debug notes on a listener that marks notifications read despite errors; verified no such code exists in odin — kept as reference (2026-07-16)
+- [Merge/Rebase PR Comment Handlers — Not Found](pages/2026-07-16-merge-rebase-pr-comment-handlers.md) — Exhaustive search found no GitHub PR/webhook or notification read-state code; consolidated 2026-12-11 from three same-day (2026-07-16) write-ups, including the external-listener report verified absent from odin (2026-07-16)
 - [Fix type errors and verify CI flow](pages/2026-07-16-fix-type-errors-ci-flow.md) — Fixed 9 `ty` errors, patched 2 test stubs, and ran `make ci` to 193/193 green (2026-07-16)
 
 ## By topic
@@ -93,7 +91,7 @@ _Topic clusters maintained by the Consistency Agent; topics with the most pages 
 - [MNT-255: Override by schedule](pages/2026-10-25-mnt-255-override-by-schedule.md) — 2026-10-25 (also covers MNT-259)
 - [RelayTargetStateService review — antifreeze fail-safe and rule order](pages/2026-10-26-relay-target-state-antifreeze-review.md) — 2026-10-26
 - [MNT-267: Override schedule admin component](pages/2026-10-27-mnt-267-override-schedule-admin-component.md) — 2026-10-27
-- [CH-22 — Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — 2026-12-10
+- [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — 2026-12-10
 
 ### Boiler / eBus control
 
@@ -114,9 +112,7 @@ _Topic clusters maintained by the Consistency Agent; topics with the most pages 
 
 ### GitHub integration & notifications
 
-- [Codebase search — GitHub/PR webhooks and notifications](pages/2026-07-16-github-pr-webhooks-search.md)
-- [Merge/Rebase PR Comment Handlers — Not Found](pages/2026-07-16-merge-rebase-pr-comment-handlers.md)
-- [PR merge/rebase comment listener marks as read despite errors](pages/2026-07-16-merge-rebase-pr-comment-listener.md)
+- [Merge/Rebase PR Comment Handlers — Not Found](pages/2026-07-16-merge-rebase-pr-comment-handlers.md) — 2026-07-16; consolidated 2026-12-11 from three same-day write-ups
 
 ### MCP server & wiki tooling
 

@@ -1,6 +1,6 @@
 ---
 title: Relay mode computed on read
-generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
 description: Stale persisted Relay mode values that caused servos sharing a pump to show inconsistent dashboard modes were resolved by adding a non-persisting target-state helper on the Relay model and computing mode and target state on read in both the CRUD and dashboard serializers, aligning live API responses with all 327 tests and checks passing while leaving database column drift and pump-state lag as follow-ups.
 type: implementation
 status: stable
@@ -172,6 +172,14 @@ SERVO-HL  stored mode=IGNORED   | RelaySerializer=MIDSEASON | Dashboard=MIDSEASO
 > weather bands into a shared `RelayTargetStateService.get_weather_mode()` (`services.py:101`). The
 > related-pump-off servo branch is now `services.py:160-162` and the midseason `(OFF, MIDSEASON)`
 > branch is `services.py:164-166` — see [MNT-253 — Midseason humidity & wind research](/pages/2026-10-22-mnt-253-midseason-humidity-wind-research.md).
+>
+> **Note 2026-12-11 (Consistency Agent):** the Follow-ups below ("written on admin/API saves
+> only") predate two more writers of the stored `mode` column: the Redis consumer (applies a
+> valid envelope `mode`) and `Relay.refresh_state()` (applies `mode` from `relays:state:<id>`).
+> The batch force actions publish a freshly computed `(state, mode)` pair without persisting
+> `mode`. The core claim is unchanged: serializers compute `mode`/`target_state` on read and
+> never trust the stored column.
+
 
 ---
 
