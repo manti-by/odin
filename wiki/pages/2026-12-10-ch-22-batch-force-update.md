@@ -65,9 +65,11 @@ The helper handles all three cases (force ON/OFF, clear) by taking the target st
 def force_on(self, request: HttpRequest, queryset: QuerySet) -> None:
     self._apply_force_state(request, queryset, RelayState.ON.value)
 
+
 @admin.action(description=_("Force OFF"), permissions=["change"])
 def force_off(self, request: HttpRequest, queryset: QuerySet) -> None:
     self._apply_force_state(request, queryset, RelayState.OFF.value)
+
 
 @admin.action(description=_("Clear forced state"), permissions=["change"])
 def clear_force_state(self, request: HttpRequest, queryset: QuerySet) -> None:
@@ -84,7 +86,9 @@ if (platform_db_host := os.getenv("DB_HOST")) and not os.getenv("POSTGRES_HOST")
         HOST=platform_db_host,
         PORT=os.getenv("POSTGRES_PORT") or os.getenv("DB_PORT", DATABASES["default"]["PORT"]),
         USER=os.getenv("POSTGRES_USER") or os.getenv("DB_USER", DATABASES["default"]["USER"]),
-        PASSWORD=os.getenv("POSTGRES_PASS") or os.getenv("DB_PASSWORD") or os.getenv("DB_USER", DATABASES["default"]["PASSWORD"]),
+        PASSWORD=os.getenv("POSTGRES_PASS")
+        or os.getenv("DB_PASSWORD")
+        or os.getenv("DB_USER", DATABASES["default"]["PASSWORD"]),
     )
     REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/5")
 ```
