@@ -228,7 +228,7 @@ class RelayAdmin(admin.ModelAdmin):
         user = getattr(request, "user", None)
 
         with transaction.atomic():
-            for relay in queryset:
+            for relay in queryset.select_for_update():
                 before = RelayLogService.snapshot(relay)
                 relay.force_state = force_state
                 relay.save(update_fields=["force_state", "updated_at"])

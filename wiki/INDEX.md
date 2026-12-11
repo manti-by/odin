@@ -19,7 +19,7 @@ by the plugin.
 
 _Newest first._
 
-- [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — Implementation of CH-22: Batch force update (2026-12-10)
+- [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — Implementation of CH-22: Batch force update (2026-12-11)
 
 - [OKF v0.2 wiki validation](pages/2026-12-01-okf-wiki-validation.md) — Migrated the wiki to OKF v0.2: generated/description frontmatter, normalized statuses, titled markdown links, and updated MCP reader, tests, docs and AGENTS.md (2026-12-01)
 
