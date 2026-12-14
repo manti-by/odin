@@ -1,5 +1,8 @@
 import copy
 import re
+from collections import defaultdict
+from collections.abc import Iterable
+from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Any
@@ -8,6 +11,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from odin.apps.relays.models import RelayLog, RelayMode, RelayState, RelayType
+from odin.apps.sensors.services import round_to_5_minutes
 from odin.apps.weather.services import apparent_temp, get_latest_weather
 
 
@@ -18,6 +22,9 @@ if TYPE_CHECKING:
 
 
 MAX_SCHEDULE_PERIODS = 5
+
+BREAKDOWN_INTERVAL = timedelta(minutes=5)
+BREAKDOWN_DEFAULT_WINDOW = timedelta(hours=24)
 
 TIME_PATTERN = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 TIME_ERROR = "Time must be in HH:MM format"
@@ -125,6 +132,95 @@ class RelayLogService:
             new_context=after["context"] or {},
             updated_by=self.user,
         )
+
+
+def get_relay_breakdown(
+    relays: Iterable[Relay],
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> dict[str, Any]:
+    """Build a 5-minute state/mode schedule for each relay over the window.
+
+    Buckets are forward-filled from `RelayLog` rows: a bucket carries the last logged `new_state`
+    and `new_mode` before the bucket ends, seeded by the newest row before the window, and stays
+    `None` until the first known value. Buckets without a log therefore repeat the previous value
+    instead of leaving holes, so the same payload can drive a chart later.
+
+    Args:
+        relays: relays to build the breakdown for; ordering is preserved.
+        start: window start, floored to the 5-minute grid; defaults to a full 24 hours of buckets
+            ending with the bucket that holds `end`.
+        end: window end; defaults to now.
+
+    Returns:
+        Bucket timestamps plus one aligned `states`/`modes` series per relay.
+    """
+    relays = list(relays)
+    end_dt = end or timezone.now()
+    if start is None:
+        # The bucket holding `end` stays the newest slot, so the default window spans exactly
+        # BREAKDOWN_DEFAULT_WINDOW instead of that span plus the partial tail bucket.
+        grid_end = round_to_5_minutes(end_dt) + BREAKDOWN_INTERVAL
+        start_dt = round_to_5_minutes(grid_end - BREAKDOWN_DEFAULT_WINDOW)
+    else:
+        grid_end = end_dt
+        start_dt = round_to_5_minutes(start)
+
+    timestamps: list[datetime] = []
+    cursor = start_dt
+    while cursor < grid_end:
+        timestamps.append(cursor)
+        cursor += BREAKDOWN_INTERVAL
+
+    seed_logs = (
+        RelayLog.objects.filter(relay__in=relays, created_at__lt=start_dt)
+        .order_by("relay_id", "-created_at")
+        .distinct("relay_id")
+        .values("relay_id", "new_state", "new_mode")
+    )
+    seeds = {log["relay_id"]: (log["new_state"], log["new_mode"]) for log in seed_logs}
+
+    window_logs = (
+        RelayLog.objects.filter(relay__in=relays, created_at__gte=start_dt, created_at__lt=grid_end)
+        .order_by("created_at")
+        .values("relay_id", "created_at", "new_state", "new_mode")
+    )
+    logs: dict[int, list[tuple[datetime, str | None, str | None]]] = defaultdict(list)
+    for log in window_logs:
+        logs[log["relay_id"]].append((log["created_at"], log["new_state"], log["new_mode"]))
+
+    series: list[dict[str, Any]] = []
+    for relay in relays:
+        seed_state, seed_mode = seeds.get(relay.pk, (None, None))
+        state: str | None = seed_state
+        mode: str | None = seed_mode
+        pending = logs.get(relay.pk, [])
+        states: list[str | None] = []
+        modes: list[str | None] = []
+        for bucket_start in timestamps:
+            bucket_end = bucket_start + BREAKDOWN_INTERVAL
+            while pending and pending[0][0] < bucket_end:
+                _, state, mode = pending.pop(0)
+            states.append(state)
+            modes.append(mode)
+
+        series.append(
+            {
+                "relay_id": relay.relay_id,
+                "name": relay.name,
+                "type": relay.type,
+                "states": states,
+                "modes": modes,
+            }
+        )
+
+    return {
+        "start": start_dt.isoformat(),
+        "end": end_dt.isoformat(),
+        "interval": int(BREAKDOWN_INTERVAL.total_seconds()),
+        "timestamps": [timestamp.isoformat() for timestamp in timestamps],
+        "relays": series,
+    }
 
 
 class RelayTargetStateService:

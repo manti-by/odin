@@ -10,6 +10,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Dashboard", end: true },
   { to: "/sensors/home", label: "Rooms" },
   { to: "/sensors/boiler", label: "Circuits" },
+  { to: "/relays", label: "Relays" },
 ];
 
 export function Header() {

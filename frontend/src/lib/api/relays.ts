@@ -36,10 +36,49 @@ export interface RelayContextUpdate {
   };
 }
 
+export interface RelayBreakdownRelay {
+  relay_id: string;
+  name: string;
+  type: RelayType;
+  states: (string | null)[];
+  modes: (string | null)[];
+}
+
+export interface RelayBreakdown {
+  start: string;
+  end: string;
+  interval: number;
+  timestamps: string[];
+  relays: RelayBreakdownRelay[];
+}
+
+export interface RelayBreakdownQuery {
+  relayId?: string;
+  start?: string;
+  end?: string;
+}
+
+function buildBreakdownSearch(params?: RelayBreakdownQuery): string {
+  const search = new URLSearchParams();
+  if (params?.relayId) {
+    search.set("relay_id", params.relayId);
+  }
+  if (params?.start) {
+    search.set("start", params.start);
+  }
+  if (params?.end) {
+    search.set("end", params.end);
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
 export const MAX_SCHEDULE_PERIODS = 5;
 
 export const relaysApi = {
   retrieve: (relayId: string) => api.get<Relay>(`relays/${encodeURIComponent(relayId)}/`),
   updateContext: (relayId: string, body: RelayContextUpdate) =>
     api.patch<unknown>(`relays/${encodeURIComponent(relayId)}/`, body),
+  breakdown: (params?: RelayBreakdownQuery) =>
+    api.get<RelayBreakdown>(`relays/breakdown/${buildBreakdownSearch(params)}`),
 };

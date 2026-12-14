@@ -445,3 +445,64 @@
 .chart-filter__action .form__button {
   height: calc(2.25rem + 2px);
 }
+
+/* ----- Relay breakdown (/relays) ----- */
+.relay-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.relay-breakdown__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.relay-breakdown__relay {
+  overflow-x: auto;
+}
+
+.relay-breakdown__name {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.relay-breakdown__grid {
+  display: grid;
+  grid-template-columns: auto repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  min-width: 480px;
+}
+
+.relay-breakdown__hour {
+  padding-right: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 14px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.relay-breakdown__cell {
+  height: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-3);
+}
+
+.relay-breakdown__cell--on {
+  border-color: var(--color-relay-on);
+  background: var(--color-relay-on);
+}
+
+.relay-breakdown__cell--off {
+  border-color: var(--color-relay-off);
+  background: var(--color-relay-off);
+}
+
+.relay-breakdown__cell--unknown {
+  border-color: var(--color-border);
+  background: var(--color-surface-3);
+}

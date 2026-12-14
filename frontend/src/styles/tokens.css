@@ -29,6 +29,10 @@
   --color-error: #ff5370;
   --color-warning: #ffcb6b;
 
+  /* ----- Relay breakdown ----- */
+  --color-relay-on: var(--color-error);
+  --color-relay-off: #1b2a4e;
+
   /* ----- Typography ----- */
   --font-sans: system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", "SF Mono", monospace;

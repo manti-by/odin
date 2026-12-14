@@ -20,6 +20,10 @@ const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("@/pages/SensorChartPage")).SensorChartPage }),
       },
       {
+        path: "relays",
+        lazy: async () => ({ Component: (await import("@/pages/RelayBreakdownPage")).RelayBreakdownPage }),
+      },
+      {
         path: "styleguide",
         lazy: async () => ({ Component: (await import("@/pages/StyleguidePage")).StyleguidePage }),
       },

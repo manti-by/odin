@@ -1,9 +1,21 @@
+from datetime import timedelta
+
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
 from rest_framework import serializers
 
 from odin.api.utils.serializers import BaseSerializer
 from odin.apps.relays.models import Relay, RelayType
-from odin.apps.relays.services import MAX_SCHEDULE_PERIODS, TIME_ERROR, TIME_PATTERN, validate_schedule_periods
+from odin.apps.relays.services import (
+    BREAKDOWN_DEFAULT_WINDOW,
+    MAX_SCHEDULE_PERIODS,
+    TIME_ERROR,
+    TIME_PATTERN,
+    validate_schedule_periods,
+)
+
+
+MAX_BREAKDOWN_DAYS = 7
 
 
 class RelaySerializer(BaseSerializer):
@@ -89,3 +101,18 @@ class RelayUpdateSerializer(BaseSerializer):
     def data(self) -> dict:
         """Ad-hoc solution to prevent response rendering errors."""
         return self.validated_data
+
+
+class RelayBreakdownQuerySerializer(BaseSerializer):
+    relay_id = serializers.CharField(required=False)
+    start = serializers.DateTimeField(required=False)
+    end = serializers.DateTimeField(required=False)
+
+    def validate(self, attrs: dict) -> dict:
+        end = attrs.get("end") or timezone.now()
+        start = attrs.get("start") or (end - BREAKDOWN_DEFAULT_WINDOW)
+        if start >= end:
+            raise serializers.ValidationError("start must be before end")
+        if end - start > timedelta(days=MAX_BREAKDOWN_DAYS):
+            raise serializers.ValidationError(f"Breakdown window must not exceed {MAX_BREAKDOWN_DAYS} days")
+        return attrs

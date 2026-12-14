@@ -68,14 +68,17 @@ frontend/
 │   │   │   └── ResponsiveGrid.tsx  # responsive column grid
 │   │   ├── modal/
 │   │   │   └── Modal.tsx           # modal overlay with Escape/backdrop close
-│   │   └── form/
-│   │       ├── Form.tsx             # form wrapper
-│   │       ├── TextField.tsx        # text/number input with label
-│   │       ├── SubmitButton.tsx     # submit button (primary/secondary/outline)
-│   │       └── FieldStatus.tsx      # inline validation message (error/info/success)
+│   │   ├── form/
+│   │   │   ├── Form.tsx             # form wrapper
+│   │   │   ├── TextField.tsx        # text/number input with label
+│   │   │   ├── SubmitButton.tsx     # submit button (primary/secondary/outline)
+│   │   │   └── FieldStatus.tsx      # inline validation message (error/info/success)
+│   │   └── relay/
+│   │       └── RelayBreakdownGrid.tsx  # hour rows x 5-minute cells per relay
 │   ├── pages/              # route components (lazy-loaded)
 │   │   ├── DashboardPage.tsx
 │   │   ├── SensorChartPage.tsx
+│   │   ├── RelayBreakdownPage.tsx  # 24h relay schedule breakdown (/relays)
 │   │   ├── StyleguidePage.tsx  # component styleguide
 │   │   └── NotFoundPage.tsx
 │   ├── lib/
@@ -99,6 +102,7 @@ Routes mirror the existing Django pages:
 - `/` — dashboard (replaces `index.html`)
 - `/sensors/home` — home temperature chart (replaces `sensors_home`)
 - `/sensors/boiler` — boiler temperature chart (replaces `sensors_boiler`)
+- `/relays` — relay switches breakdown for the last day, 5-minute ON/OFF grid per relay
 - `/styleguide` — component styleguide with every state visible
 - `*` — 404 placeholder
 
