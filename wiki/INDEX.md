@@ -19,7 +19,7 @@ by the plugin.
 
 _Newest first._
 
-- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — Implemented a relay switch breakdown page showing ON/OFF states in 5-minute intervals for the last 24 hours, grouped by relay type (Pump, Servo, Valve) with color-coded grids and tooltips, including backend aggregation and frontend rendering, passing all 948 tests. (2026-12-14)
+- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — Implemented a relay switch breakdown feature showing the last 24 hours of state changes in 5-minute intervals via a new API endpoint and frontend grid visualization, grouped by relay type with color-coded states. (2026-12-14)
 
 - [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — Implementation of CH-22: Batch force update (2026-12-11)
 
@@ -94,7 +94,7 @@ _Topic clusters maintained by the Consistency Agent; topics with the most pages 
 - [RelayTargetStateService review — antifreeze fail-safe and rule order](pages/2026-10-26-relay-target-state-antifreeze-review.md) — 2026-10-26
 - [MNT-267: Override schedule admin component](pages/2026-10-27-mnt-267-override-schedule-admin-component.md) — 2026-10-27
 - [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — 2026-12-10
-- [MNT-349: Relays switches breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — 2026-12-14
+- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — 2026-12-14
 
 ### Boiler / eBus control
 

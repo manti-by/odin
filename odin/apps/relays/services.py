@@ -181,7 +181,7 @@ def get_relay_breakdown(
     seeds = {log["relay_id"]: (log["new_state"], log["new_mode"]) for log in seed_logs}
 
     window_logs = (
-        RelayLog.objects.filter(relay__in=relays, created_at__gte=start_dt, created_at__lt=grid_end)
+        RelayLog.objects.filter(relay__in=relays, created_at__gte=start_dt, created_at__lte=end_dt)
         .order_by("created_at")
         .values("relay_id", "created_at", "new_state", "new_mode")
     )

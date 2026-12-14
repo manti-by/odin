@@ -22,7 +22,7 @@ export function RelayBreakdownPage() {
       <h2>Relays</h2>
 
       {loading && data === null && <p className="tile__loading">Loading...</p>}
-      {error && data === null && (
+      {error && (
         <p className="error" role="alert">
           {error}
         </p>
@@ -30,32 +30,25 @@ export function RelayBreakdownPage() {
       {!loading && data !== null && relays.length === 0 && <p className="tile__empty">No Data</p>}
 
       {data !== null && relays.length > 0 && (
-        <>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="relay-breakdown">
-            {TYPE_ORDER.map((type) => {
-              const group = relays.filter((relay) => relay.type === type);
-              if (group.length === 0) {
-                return null;
-              }
-              return (
-                <section className="relay-breakdown__group" key={type} data-relay-type={type}>
-                  <h3>{TYPE_TITLES[type]}</h3>
-                  {group.map((relay) => (
-                    <article className="relay-breakdown__relay" key={relay.relay_id}>
-                      <h4 className="relay-breakdown__name">{relay.name}</h4>
-                      <RelayBreakdownGrid relay={relay} timestamps={timestamps} interval={interval} />
-                    </article>
-                  ))}
-                </section>
-              );
-            })}
-          </div>
-        </>
+        <div className="relay-breakdown">
+          {TYPE_ORDER.map((type) => {
+            const group = relays.filter((relay) => relay.type === type);
+            if (group.length === 0) {
+              return null;
+            }
+            return (
+              <section className="relay-breakdown__group" key={type} data-relay-type={type}>
+                <h3>{TYPE_TITLES[type]}</h3>
+                {group.map((relay) => (
+                  <article className="relay-breakdown__relay" key={relay.relay_id}>
+                    <h4 className="relay-breakdown__name">{relay.name}</h4>
+                    <RelayBreakdownGrid relay={relay} timestamps={timestamps} interval={interval} />
+                  </article>
+                ))}
+              </section>
+            );
+          })}
+        </div>
       )}
     </section>
   );
