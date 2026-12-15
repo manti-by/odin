@@ -24,6 +24,25 @@ class TestIndexView:
         assert response.status_code == status.HTTP_200_OK
         assert b"SPA Shell" in response.content
 
+    @pytest.mark.parametrize("path", ("/relays", "/relays/"))
+    def test_index__serves_spa_shell_for_relay_breakdown_page(self, client, tmp_path, path):
+        """The relay breakdown SPA route must fall through to the catch-all view."""
+        (tmp_path / "index.html").write_text("<html>SPA Shell</html>", encoding="utf-8")
+
+        response = client.get(path)
+
+        assert response.status_code == status.HTTP_200_OK
+        assert b"SPA Shell" in response.content
+
+    def test_index__relay_breakdown_path_is_not_reserved(self):
+        reserved_prefixes = ("api", "admin", "silk", "static", "media")
+        reserved_paths = {"sw.js", "manifest.webmanifest"}
+
+        for path in ("relays", "relays/"):
+            stripped = path.strip("/")
+            assert not stripped.startswith(reserved_prefixes)
+            assert stripped not in reserved_paths
+
 
 @pytest.mark.django_db
 @pytest.mark.views

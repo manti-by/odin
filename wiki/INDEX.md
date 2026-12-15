@@ -1,6 +1,6 @@
 ---
 title: odin Wiki — Index
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-14T00:00:00Z'}
 description: The Odin Wiki Index is a stable, newest-first and topic-organized catalog consolidating the findings and outcomes of project investigations, implementations, and fixes across relays, boilers, the dashboard, sensors, CI, MCP and wiki tooling, and video.
 type: Index
 status: stable
@@ -18,6 +18,8 @@ by the plugin.
 ## Pages
 
 _Newest first._
+
+- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — Implemented a relay switch breakdown feature showing ON/OFF state history in 5-minute intervals over 24 hours, with backend aggregation from RelayLog, a new API endpoint, and frontend grid visualization grouped by relay type (PUMP/SERVO/VALVE), as part of MNT-349. (2026-12-15)
 
 - [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — Implementation of CH-22: Batch force update (2026-12-11)
 
@@ -92,6 +94,7 @@ _Topic clusters maintained by the Consistency Agent; topics with the most pages 
 - [RelayTargetStateService review — antifreeze fail-safe and rule order](pages/2026-10-26-relay-target-state-antifreeze-review.md) — 2026-10-26
 - [MNT-267: Override schedule admin component](pages/2026-10-27-mnt-267-override-schedule-admin-component.md) — 2026-10-27
 - [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — 2026-12-10
+- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — 2026-12-14
 
 ### Boiler / eBus control
 
@@ -109,6 +112,7 @@ _Topic clusters maintained by the Consistency Agent; topics with the most pages 
 - [Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug](pages/2026-08-24-react-spa-dev-mode-debug.md)
 - [MNT-218: Split dashboard API](pages/2026-09-23-mnt-218-split-dashboard-api.md)
 - [Silk profiler unreachable — SPA catch-all shadows /silk/](pages/2026-09-24-silk-route-spa-catchall-shadow.md)
+- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — 2026-12-14
 
 ### GitHub integration & notifications
 
