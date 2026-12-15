@@ -96,7 +96,7 @@ export function RelayBreakdownGrid({ relay, timestamps, interval }: RelayBreakdo
   const rows = buildRows(relay, timestamps, interval);
 
   return (
-    <div className="relay-breakdown__grid" data-relay-id={relay.relay_id}>
+    <div className="relay-breakdown__grid" data-relay-id={relay.relay_id} data-relay-type={relay.type}>
       {rows.map((row) => (
         <Fragment key={row.key}>
           <span className="relay-breakdown__hour">{row.label}</span>

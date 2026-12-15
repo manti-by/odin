@@ -19,6 +19,8 @@ by the plugin.
 
 _Newest first._
 
+- [Relays page live iteration: aligned window, filters, squares, servo colors, linked ordering](pages/2026-12-15-relays-page-live-iteration.md) — Iterated the /relays breakdown UI against the live backend on a Vite dev server, adding hour-aligned windows, type filters, square cells, inverted servo colors, horizontal wrapping, and visibility/order filtering from linked dashboard sensors, after diagnosing a stale collectstatic 404 for the SPA bundle. (2026-12-15)
+
 - [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — Implemented a relay switch breakdown feature showing ON/OFF state history in 5-minute intervals over 24 hours, with backend aggregation from RelayLog, a new API endpoint, and frontend grid visualization grouped by relay type (PUMP/SERVO/VALVE), as part of MNT-349. (2026-12-15)
 
 - [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — Implementation of CH-22: Batch force update (2026-12-11)

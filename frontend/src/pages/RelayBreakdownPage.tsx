@@ -1,7 +1,10 @@
 import { RelayBreakdownGrid } from "@/components/relay/RelayBreakdownGrid";
 import { usePollingData } from "@/hooks/usePollingData";
-import type { RelayType } from "@/lib/api/relays";
+import type { RelayBreakdown, RelayType } from "@/lib/api/relays";
 import { relaysApi } from "@/lib/api/relays";
+import type { DashboardSensor } from "@/lib/api/sensors-dashboard";
+import { sensorsDashboardApi } from "@/lib/api/sensors-dashboard";
+import { useCallback, useState } from "react";
 
 const TYPE_ORDER: RelayType[] = ["PUMP", "SERVO", "VALVE"];
 
@@ -11,15 +14,73 @@ const TYPE_TITLES: Record<RelayType, string> = {
   VALVE: "Valves",
 };
 
+const TYPE_FILTER_LABELS: Record<RelayType, string> = {
+  PUMP: "Pump",
+  SERVO: "Servo",
+  VALVE: "Valve",
+};
+
+function alignedBreakdownWindow(): { start: string; end: string } {
+  const end = new Date();
+  end.setMinutes(0, 0, 0);
+  const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
+interface RelayBreakdownData {
+  breakdown: RelayBreakdown;
+  sensors: DashboardSensor[];
+}
+
+async function fetchRelayBreakdown(): Promise<RelayBreakdownData> {
+  const [breakdown, esp8266, ds18b20] = await Promise.all([
+    relaysApi.breakdown(alignedBreakdownWindow()),
+    sensorsDashboardApi.getEsp8266(),
+    sensorsDashboardApi.getDs18b20(),
+  ]);
+  return { breakdown, sensors: [...esp8266.sensors, ...ds18b20.sensors] };
+}
+
 export function RelayBreakdownPage() {
-  const { data, loading, error } = usePollingData(() => relaysApi.breakdown(), "Failed to load relay breakdown");
-  const relays = data?.relays ?? [];
-  const timestamps = data?.timestamps ?? [];
-  const interval = data?.interval ?? 0;
+  const [selectedTypes, setSelectedTypes] = useState<RelayType[]>(["SERVO"]);
+  const { data, loading, error } = usePollingData(fetchRelayBreakdown, "Failed to load relay breakdown");
+  const timestamps = data?.breakdown.timestamps ?? [];
+  const interval = data?.breakdown.interval ?? 0;
+
+  const sensorOrder = new Map<string, number>();
+  for (const [index, sensor] of (data?.sensors ?? []).entries()) {
+    if (sensor.relay && !sensorOrder.has(sensor.relay.relay_id)) {
+      sensorOrder.set(sensor.relay.relay_id, index);
+    }
+  }
+  const relays = (data?.breakdown.relays ?? [])
+    .filter((relay) => sensorOrder.has(relay.relay_id))
+    .sort((a, b) => (sensorOrder.get(a.relay_id) ?? 0) - (sensorOrder.get(b.relay_id) ?? 0));
+
+  const toggleType = useCallback((type: RelayType) => {
+    setSelectedTypes((current) =>
+      current.includes(type) ? current.filter((item) => item !== type) : [...current, type],
+    );
+  }, []);
 
   return (
     <section>
       <h2>Relays</h2>
+
+      <fieldset className="relay-filter">
+        <legend className="relay-filter__legend">Relay type</legend>
+        {TYPE_ORDER.map((type) => (
+          <label className="relay-filter__option" key={type}>
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes(type)}
+              onChange={() => toggleType(type)}
+              value={type}
+            />
+            <span>{TYPE_FILTER_LABELS[type]}</span>
+          </label>
+        ))}
+      </fieldset>
 
       {loading && data === null && <p className="tile__loading">Loading...</p>}
       {error && (
@@ -28,10 +89,13 @@ export function RelayBreakdownPage() {
         </p>
       )}
       {!loading && data !== null && relays.length === 0 && <p className="tile__empty">No Data</p>}
+      {data !== null && relays.length > 0 && selectedTypes.length === 0 && (
+        <p className="tile__empty">Select at least one relay type</p>
+      )}
 
-      {data !== null && relays.length > 0 && (
+      {data !== null && relays.length > 0 && selectedTypes.length > 0 && (
         <div className="relay-breakdown">
-          {TYPE_ORDER.map((type) => {
+          {TYPE_ORDER.filter((type) => selectedTypes.includes(type)).map((type) => {
             const group = relays.filter((relay) => relay.type === type);
             if (group.length === 0) {
               return null;

@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+const proxyTarget = process.env.VITE_PROXY_TARGET || "http://127.0.0.1:8000";
+
 export default defineConfig(({ mode }) => ({
   base: mode === "production" ? "/static/" : "/",
   plugins: [
@@ -83,9 +85,9 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: 5173,
     proxy: {
-      "/api": { target: "http://127.0.0.1:8000", changeOrigin: true },
-      "/admin": { target: "http://127.0.0.1:8000", changeOrigin: true },
-      "/static": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/api": { target: proxyTarget, changeOrigin: true, secure: false },
+      "/admin": { target: proxyTarget, changeOrigin: true, secure: false },
+      "/static": { target: proxyTarget, changeOrigin: true, secure: false },
     },
   },
   build: {
