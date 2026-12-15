@@ -45,16 +45,15 @@ Added `get_relay_breakdown()` function that:
 ```python
 def get_relay_breakdown(relays, start=None, end=None):
     start_dt = _floor_bucket(start or (end - BREAKDOWN_DEFAULT_WINDOW))
-    seed_logs = RelayLog.objects.filter(
-        relay__in=relays, 
-        created_at__lt=start_dt
-    ).order_by("relay_id", "-created_at").distinct("relay_id")
-    
-    window_logs = RelayLog.objects.filter(
-        relay__in=relays,
-        created_at__gte=start_dt,
-        created_at__lte=end_dt
-    ).order_by("created_at")
+    seed_logs = (
+        RelayLog.objects.filter(relay__in=relays, created_at__lt=start_dt)
+        .order_by("relay_id", "-created_at")
+        .distinct("relay_id")
+    )
+
+    window_logs = RelayLog.objects.filter(relay__in=relays, created_at__gte=start_dt, created_at__lte=end_dt).order_by(
+        "created_at"
+    )
 ```
 
 ## Step 2 — API endpoint
