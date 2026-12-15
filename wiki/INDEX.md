@@ -19,7 +19,7 @@ by the plugin.
 
 _Newest first._
 
-- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — Implemented a relay switch breakdown feature showing the last 24 hours of state changes in 5-minute intervals via a new API endpoint and frontend grid visualization, grouped by relay type with color-coded states. (2026-12-14)
+- [MNT-349: Relays swithes breakdown](pages/2026-12-14-mnt-349-relay-switches-breakdown.md) — Implemented a relay switch breakdown feature showing ON/OFF state history in 5-minute intervals over 24 hours, with backend aggregation from RelayLog, a new API endpoint, and frontend grid visualization grouped by relay type (PUMP/SERVO/VALVE), as part of MNT-349. (2026-12-15)
 
 - [CH-22: Batch force update](pages/2026-12-10-ch-22-batch-force-update.md) — Implementation of CH-22: Batch force update (2026-12-11)
 
