@@ -39,7 +39,6 @@ class RelayState(models.TextChoices):
 
 class RelayMode(models.TextChoices):
     UNKNOWN = "UNKNOWN", _("Unknown")
-    FALLBACK = "FALLBACK", _("Fallback")
     FORCED = "FORCED", _("Forced")
     OVERRIDE = "OVERRIDE", _("Override")
     IGNORED = "IGNORED", _("Ignored")
@@ -83,6 +82,7 @@ class Relay(models.Model):
     force_state: models.CharField[RelayState] | None = models.CharField(
         choices=RelayState.active_choices(), null=True, blank=True, max_length=32, verbose_name=_("Force relay state")
     )
+    pending_control: models.BooleanField[bool] = models.BooleanField(default=False, verbose_name=_("Pending control"))
 
     related_relay: models.ForeignKey[Relay] | None = models.ForeignKey(
         "self",
@@ -108,7 +108,7 @@ class Relay(models.Model):
 
     @property
     def is_on(self) -> bool:
-        return self.state == RelayState.ON
+        return self.state == RelayState.ON and not self.pending_control
 
     @property
     def is_pump(self) -> bool:
@@ -154,13 +154,24 @@ class Relay(models.Model):
             return
 
         data = message.get("data", {})
+        update_fields = []
+        state_changed = False
         if (state := data.get("state")) in RelayState.values:
+            state_changed = state != self.state
             self.state = state
             update_fields = ["state"]
 
         if (mode := data.get("mode")) in RelayMode.values:
-            self.mode = mode
-            update_fields.append("mode")
+            accept_mode = state_changed or self.mode is None
+            if not accept_mode:
+                try:
+                    _, target_mode = self.get_target_state()
+                except ArithmeticError, AttributeError, TypeError, ValueError:
+                    target_mode = None
+                accept_mode = mode == str(target_mode)
+            if accept_mode:
+                self.mode = mode
+                update_fields.append("mode")
 
         if update_fields:
             self.save(update_fields=[*update_fields, "updated_at"])

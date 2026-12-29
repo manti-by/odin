@@ -53,7 +53,7 @@ restart:
 deploy:
 	git pull
 	uv sync
-	make frontend
+	make static
 	make migrate
 	make restart
 

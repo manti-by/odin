@@ -1,9 +1,11 @@
 ---
 title: 'MNT-254: Spin up MCP server in a local network'
-generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
-description: MNT-254 implemented bearer-authenticated Streamable HTTP network transport on port 7750 for the MCP server alongside systemd deployment, nginx TLS termination, OpenCode configuration, and database column filtering while preserving stdio debugging, with all 894 tests passing.
+date: '2026-11-26'
+generated: {by: 'process:demetra', at: '2026-12-29T00:00:00Z'}
+description: "MNT-254 implemented bearer-authenticated Streamable HTTP network transport on port 7750 for the MCP server alongside systemd deployment, nginx TLS termination, OpenCode configuration, and database column filtering while preserving stdio debugging, with all 894 tests passing; later notes correct the registered OpenCode endpoint to https://odin.manti.by/mcp."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_de2dadc36ffejsb4yidLr5Rmb2
 services: [AGENTS, COMMIT_MESSAGE, Makefile, mcp, nginx, auth, config, main, test_auth, test_database, test_main, database, opencode, pyproject, uv, .sessions, INDEX, 2026-10-11-mcp-server-review-agnostic-refactor, 2026-11-26-mnt-254-mcp-network-server]
 branch: mnt-254-spin-up-mcp-server-in-a-local-network
@@ -134,9 +136,8 @@ Updated to use remote endpoint with bearer token:
 
 >
 > **Note 2026-12-11 (Consistency Agent):** the `opencode.json` snippet above shows an `https://`
-> endpoint; the currently registered client endpoint is `http://192.168.1.100/mcp`
-> (`opencode.json` in the repo root — nginx terminates TLS on the 443 vhost and proxies `/mcp`
-> there). Treat the snippet as the as-built record, not the current registration.
+> endpoint; the 2026-12-11 snapshot recorded `http://192.168.1.100/mcp` as the registered client
+> endpoint. Treat the snippet as the as-built record, not the current registration.
 >
 > **Note 2026-12-29 (Consistency Agent):** the 2026-12-11 note above is outdated. `opencode.json`
 > in the repo root now registers `https://odin.manti.by/mcp` (changed in CH-22 commit `315bc98`),

@@ -1,9 +1,11 @@
 ---
 title: OKF v0.2 wiki validation
-generated: {by: demetra, at: '2026-12-01T00:00:00Z'}
-description: Migrated the project wiki to OKF v0.2 frontmatter, titled markdown links, normalized statuses, and regenerated descriptions, and updated the MCP wiki reader, tests, docs, and AGENTS.md.
+date: '2026-12-01'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "Migrated the project wiki to OKF v0.2 frontmatter, titled markdown links, normalized statuses, and regenerated descriptions, and updated the MCP wiki reader, tests, docs, and AGENTS.md; a later consistency sweep added date/resolution compatibility fields while retaining generated/status."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_dcd8c7728ffeRABIV3wBIFiKa6
 services: [wiki, mcp-server, AGENTS]
 branch: ch-18-wiki-okf-validation
@@ -41,6 +43,12 @@ All `wiki/pages/*.md` were rewritten: `date`/`updated` removed, `generated` and 
 ## Update documentation
 
 `wiki/README.md`, `wiki/TEMPLATE.md` and `wiki/QUESTIONS.md` document the OKF fields, `draft|stable|deprecated` statuses and titled markdown links.
+
+> **Note 2026-12-16 (Consistency Agent):** the OKF v0.2 migration removed `date` in favor of
+> `generated`; a later consistency sweep restored `date` (mirroring the filename date) and added
+> `resolution` to every concept page for consumer compatibility, while keeping `generated` and
+> `status`. Legacy `generated.by: demetra` values were normalized to `process:demetra` following
+> the actor convention.
 
 ## Update AGENTS.md
 

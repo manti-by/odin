@@ -1,9 +1,11 @@
 ---
 title: Merge/Rebase PR Comment Handlers — Not Found
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-07-16'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: An exhaustive search found no existing GitHub PR merge/rebase comment handlers, webhook processing, or notification read-state tracking in odin, so any such integration must be built from scratch while current WebPush notifications remain fire-and-forget without read status; this page consolidates three same-day (2026-07-16) write-ups of that search.
 type: investigation
 status: stable
+resolution: resolved
 session_id: ses_0936bf8b4ffeicx7i5kyhe8LEa
 services: []
 branch: master

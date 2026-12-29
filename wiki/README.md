@@ -1,7 +1,7 @@
 ---
 title: odin Wiki
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: The page describes Odin’s wiki as a persistent, session-based knowledge base and establishes stable conventions for page layout, naming, OKF v0.2 frontmatter, and cross-linking, including specific legacy exceptions.
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "The page describes Odin’s wiki as a persistent, session-based knowledge base and establishes stable conventions for page layout, naming, OKF v0.2 frontmatter including date and resolution, and cross-linking, including specific legacy exceptions."
 type: Reference
 status: stable
 tags: [wiki, conventions]
@@ -54,11 +54,14 @@ The meta files are the exceptions: `README.md`/`QUESTIONS.md` use type `Referenc
 Every page is an OKF v0.2 concept with YAML frontmatter (see `TEMPLATE.md`). This is what makes
 the wiki machine-queryable — you can grep for a ticket, a service, or a tag across all pages.
 
-- `title`, `generated`, `description`, `type`, `status`, `session_id` - always set on concept
-  pages (the meta files omit `session_id`).
-- `generated` - `{ by: demetra, at: <ISO 8601 UTC> }`, the page's last meaningful change.
+- `title`, `date`, `generated`, `description`, `type`, `status`, `resolution`, `session_id` -
+  always set on concept pages (the meta files omit `date`, `resolution` and `session_id`).
+- `date` - `YYYY-MM-DD`, mirroring the filename prefix.
+- `generated` - `{ by: <producer>/<model> | process:<id> | human:<id>, at: <ISO 8601 UTC> }`,
+  the page's last meaningful change.
 - `description` - one sentence generated from the page contents.
 - `status` - one of `draft`, `stable`, `deprecated`.
+- `resolution` - one of `resolved`, `open`, `in-progress`, `reference`.
 - `services`, `branch`, `tickets`, `tags` - set what applies on concept pages; leave empty
   (`[]` / `-`) otherwise (the meta files omit these fields entirely).
 - `related` - filenames of pages this one links to. Keep it in sync with the markdown links in the body.

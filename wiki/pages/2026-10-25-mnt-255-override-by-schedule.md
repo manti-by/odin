@@ -1,9 +1,11 @@
 ---
 title: 'MNT-255: Override by schedule'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: This implementation page documents adding time-based relay override schedules with a new OVERRIDE mode, API validation, physical manual state handling, and antifreeze fail-safe precedence for pumps, servos, and valves, resulting in a merged feature verified by 210 relay tests and all 539 Odin tests passing on PostgreSQL.
+date: '2026-10-25'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "This implementation page documents adding time-based relay override schedules with a new OVERRIDE mode, API validation, physical manual state handling, and antifreeze fail-safe precedence for pumps, servos, and valves, resulting in a merged feature verified by 210 relay tests and all 539 Odin tests passing on PostgreSQL, with later notes recording FALLBACK removal and the 20-minute cycle window."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_mnt_255_override_by_schedule_2026_10_25
 services: [relays, models, services, serializers, test_relays, AGENTS, 0012_alter_relay_mode_alter_relaylog_new_mode_and_more, pyproject, uv]
 branch: mnt-255-override-by-schedule
@@ -64,7 +66,14 @@ Decision order in `RelayTargetStateService.get_target_state()`, band by band:
 
 Steps 4 and 5 live in the `-8…10 °C` default band (`WeatherMode.DEFAULT`), which step 0 does *not*
 consume: only missing weather and real antifreeze short-circuit. Valves skip the weather entirely —
-`force_state`, then the override, else `(UNKNOWN, FALLBACK)`.
+`force_state`, then the override, else `(UNKNOWN, UNKNOWN)`.
+
+> **Note 2026-12-16 (Consistency Agent):** `RelayMode.FALLBACK` was removed on 2026-12-16. Current
+> fallback outcomes are: pump with no matching schedule period → `(ON, BASIC)`; servo inside the
+> hysteresis dead-band → persisted state (`ON` held, otherwise `OFF`) + `BASIC`; valves and unknown
+> relay types → `(UNKNOWN, UNKNOWN)`. The `FALLBACK` references above are the historical record.
+> The shared cycle-window predicate was also shortened on the same day to `minute < 20`
+> (`[H:00, H:20)`).
 
 ## Step 1 — New mode and migration
 

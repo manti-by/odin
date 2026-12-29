@@ -1,9 +1,11 @@
 ---
 title: Silk profiler unreachable — SPA catch-all shadows /silk/
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-09-24'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: This page diagnoses why the local Django admin and Silk profiler were unreachable due to a stopped dev server and an SPA catch-all route shadowing /silk/, and records that starting the server and excluding silk from the catch-all lookahead restored both admin login and the Silk profiler pages.
 type: debug
 status: stable
+resolution: resolved
 session_id: ses_f2aeab5d8ffehDscB5kjUAABCV
 services: [main]
 branch: master

@@ -144,13 +144,13 @@ class TestRelayLogService:
 class TestRelayTargetState:
     def test__target_state_property_is_pure(self):
         """Reading the property must not persist state/mode nor append an audit row."""
-        relay: Relay = RelayFactory(type=RelayType.PUMP, state=RelayState.OFF, mode=RelayMode.FALLBACK)
+        relay: Relay = RelayFactory(type=RelayType.PUMP, state=RelayState.OFF, mode=RelayMode.FORCED)
         relay.context = {"schedule": {"periods": [{"start_time": "00:00", "end_time": "23:59", "target_state": "ON"}]}}
         relay.save()
 
         assert relay.target_state == RelayState.ON
         assert relay.state == RelayState.OFF
-        assert relay.mode == RelayMode.FALLBACK
+        assert relay.mode == RelayMode.FORCED
         assert relay.logs.count() == 0
 
 
@@ -200,9 +200,7 @@ class TestRelayLogAdmin:
     def test__admin_save_model_publishes_schedule_target_state(self, mock_publish: MagicMock) -> None:
         """The published state is the computed target state, not the stored one."""
         user = DjangoAdminUserFactory()
-        relay: Relay = RelayFactory(
-            type=RelayType.PUMP, state=RelayState.OFF, mode=RelayMode.FALLBACK, force_state=None
-        )
+        relay: Relay = RelayFactory(type=RelayType.PUMP, state=RelayState.OFF, mode=RelayMode.FORCED, force_state=None)
         relay.context = {"schedule": {"periods": [{"start_time": "00:00", "end_time": "23:59", "target_state": "ON"}]}}
         relay.save()
 

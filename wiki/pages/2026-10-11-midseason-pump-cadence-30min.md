@@ -1,9 +1,11 @@
 ---
 title: Midseason pump cadence — 30 minutes every 2 hours
-generated: {by: demetra, at: '2026-10-22T00:00:00Z'}
-description: The midseason pump cadence in RelayTargetStateService was changed from one hour every three hours to thirty minutes every two hours during daytime while preserving the night guard and servo behavior, with relay tests and documentation updated and all 98 tests passing.
+date: '2026-10-11'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "The midseason pump cadence in RelayTargetStateService was changed from one hour every three hours to thirty minutes every two hours during daytime while preserving the night guard and servo behavior, later shortened to 20 minutes on even hours (minute < 20) and complemented by FALLBACK removal, with relay tests and documentation updated."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_midseason_pump_cadence_2026_10_11
 services: [relays-services, test_relays, AGENTS]
 branch: master
@@ -31,8 +33,16 @@ condition; only the pump branch had a time-based cadence.
 > change. The band later moved to `10 <= outside_temp < 17`, extended to `< 20` when the Steadman
 > apparent temperature is below 17 (`MIDSEASON_TEMP_MIN`, `SUMMER_TEMP_MIN`,
 > `MIDSEASON_EXTENDED_TEMP_MAX` in `odin/apps/relays/services.py`), and classification moved into
-> `RelayTargetStateService.get_weather_mode()`. The cadence predicate and the servo rule described
-> here are unchanged.
+> `RelayTargetStateService.get_weather_mode()`. The servo rule described here is unchanged.
+>
+> **Note 2026-12-16 (Consistency Agent):** the cadence window was shortened again to **20 minutes**:
+> `is_cycle_window()` is now `hour % 2 == 0 and minute < 20` — a half-open `[H:00, H:20)` window
+> (6:00–6:20, 8:00–8:20, …). The same predicate drives both midseason and the schedule `CYCLE` rule;
+> the 2026-10-15 note below about the shared shape still holds, only the end moved from `:30` to
+> `:20`. The 30-minute title, predicates and test names in this page are kept as the historical
+> record of the 2026-10-11 change. Also, `RelayMode.FALLBACK` was removed on 2026-12-16: a pump with
+> no matching schedule period now returns `(ON, BASIC)`, servo dead-band holds its persisted state
+> with `BASIC`, and valves/unknown types return `(UNKNOWN, UNKNOWN)`.
 
 The whole change is one predicate. No model field, migration, or frontend change was needed —
 the cadence is computed on read by `RelayTargetStateService.get_target_state()`.

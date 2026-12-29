@@ -1,9 +1,11 @@
 ---
 title: 'CH-22: Batch force update'
-generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
+date: '2026-12-10'
+generated: {by: 'process:demetra', at: '2026-12-29T00:00:00Z'}
 description: Added batch force-state actions (force_on, force_off, clear_force_state) to Django relay admin with transactional updates, audit logging, and Redis publishing while maintaining consistency with single-relay behavior.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_da0d54740ffeztYss0YLMyRMBH
 services: [.pre-commit-config, AGENTS, admin, test, test_relay_admin, opencode, pyproject, sk, uv, .sessions, INDEX, README, TEMPLATE, 2026-07-16-fix-type-errors-ci-flow, 2026-07-16-github-pr-webhooks-search, 2026-07-16-merge-rebase-pr-comment-handlers, 2026-07-16-merge-rebase-pr-comment-listener, 2026-07-16-sensor-model-queryset-manager, 2026-07-17-mock-kafka-systemctl-in-tests, 2026-07-21-react-frontend-pr-review-fixes, 2026-08-11-proterm-lynx-25-ebus-protocol, 2026-08-24-react-spa-dev-mode-debug, 2026-09-11-add-related-relay-field, 2026-09-11-relay-state-redis-consumer, 2026-09-17-mnt-206-boiler-mode-controller, 2026-09-18-mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron, 2026-09-18-mnt-208-boiler-dashboard, 2026-09-18-relay-state-mode-refactor, 2026-09-19-mnt-215-midseason-mode, 2026-09-21-esp8266-indicator-icons, 2026-09-23-mnt-218-split-dashboard-api, 2026-09-23-relay-mode-compute-on-read, 2026-09-24-sensor-fks-and-denormalized-readings, 2026-09-24-silk-route-spa-catchall-shadow, 2026-09-27-boiler-live-status-api, 2026-09-28-mnt-226-relay-state-log, 2026-09-29-relay-log-consumer-fixes, 2026-10-11-mcp-server-review-agnostic-refactor, 2026-10-15-mnt-250-schedule-cycle-rule, 2026-10-22-mnt-253-midseason-humidity-wind-research, 2026-10-25-mnt-255-override-by-schedule, 2026-10-26-relay-target-state-antifreeze-review, 2026-10-31-mnt-275-video-backend, 2026-11-10-boiler-logging, 2026-11-26-mnt-254-mcp-network-server, 2026-12-10-ch-22-batch-force-update]
 branch: ch-22-batch-force-update

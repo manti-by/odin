@@ -32,6 +32,8 @@
   /* ----- Relay breakdown ----- */
   --color-relay-on: var(--color-error);
   --color-relay-off: #1b2a4e;
+  --color-relay-cycle: var(--color-success);
+  --color-relay-mode-antifreeze: #ffd60a;
 
   /* ----- Typography ----- */
   --font-sans: system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;

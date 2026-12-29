@@ -1,9 +1,11 @@
 ---
 title: Relay state/mode refactor — review, test sync, and fixes
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-09-18'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: This page documents the review, test synchronization, and API bug fixes for a refactor moving relay state and mode from JSON context into dedicated database columns, resulting in all 259 backend tests passing with clean lint and type checks while noting non-blocking follow-ups and later superseding changes.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_relay_state_mode_refactor_2026_09_18
 services: [relays, core, dashboard, frontend]
 branch: master

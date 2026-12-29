@@ -1,9 +1,11 @@
 ---
 title: 'MNT-206: Boiler mode controller'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-09-17'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: MNT-206 refactored the monolithic boiler service into a modular package and implemented BoilerModeService to determine target boiler modes from aggregated pump states and outside temperature, resolving the ticket while deferring mode application and test updates to later follow-ups.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f5078b891ffedDduGWfPH224I5
 services: [services, test_boiler_mode_controller, pyproject, uv]
 branch: mnt-206-boiler-mode-controller

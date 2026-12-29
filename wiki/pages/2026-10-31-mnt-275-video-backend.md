@@ -1,9 +1,11 @@
 ---
 title: 'MNT-275: Video library backend in odin'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-10-31'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: The MNT-275 implementation delivered Odin's Django video library app and read API with incremental media scanning, cached OMDb metadata, yt-dlp Russian trailer downloads, and nginx X-Accel-Redirect streaming, passing all 636 tests along with Django, type, and pre-commit checks.
 type: implementation
 status: stable
+resolution: resolved
 session_id: '-'
 services: [video, video-scan, omdb, trailers, nginx, scheduler, api]
 branch: opencode/feature/mnt-275-home-cinema-backend

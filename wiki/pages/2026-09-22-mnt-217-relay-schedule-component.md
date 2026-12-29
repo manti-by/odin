@@ -1,9 +1,11 @@
 ---
 title: 'MNT-217: Relay schedule component'
-generated: {by: demetra, at: '2026-09-29T00:00:00Z'}
+date: '2026-09-22'
+generated: {by: 'process:demetra', at: '2026-09-29T00:00:00Z'}
 description: MNT-217 added a React modal for managing relay schedules and updated the relay API with schedule-aware context serialization and period overlap validation, resulting in a complete, tested schedule management feature with no remaining follow-ups.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f373b1709ffebFIpwpeCP82eyP
 services: [SelectField, SubmitButton, TextField, Icon, Esp8266SensorsTile, RelayScheduleModal, relays, DashboardPage, StyleguidePage, components, serializers, views, schedule, test_auth, test_relays, pyproject, uv, .sessions, INDEX, 2026-09-22-mnt-217-relay-schedule-component]
 branch: mnt-217-relay-schedule-component

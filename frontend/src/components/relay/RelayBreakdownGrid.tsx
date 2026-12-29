@@ -17,6 +17,7 @@ interface BreakdownCell {
 interface BreakdownRow {
   key: string;
   label: string;
+  repeated: boolean;
   offset: number;
   cells: BreakdownCell[];
 }
@@ -61,7 +62,7 @@ function buildRows(relay: RelayBreakdownRelay, timestamps: string[], interval: n
     if (!row) {
       const repeated = (hourOffsets.get(hourKey)?.size ?? 0) > 1;
       const label = repeated ? `${pad(hour)}:00 ${formatOffset(start)}` : `${pad(hour)}:00`;
-      row = { key, label, offset: Math.floor(start.getMinutes() / 5), cells: [] };
+      row = { key, label, repeated, offset: Math.floor(start.getMinutes() / 5), cells: [] };
       rows.set(key, row);
     }
     row.cells.push({
@@ -75,7 +76,13 @@ function buildRows(relay: RelayBreakdownRelay, timestamps: string[], interval: n
   return [...rows.values()];
 }
 
-function cellClassName(state: string | null): string {
+function cellClassName(state: string | null, mode: string | null): string {
+  switch (mode) {
+    case "CYCLE":
+      return "relay-breakdown__cell relay-breakdown__cell--cycle";
+    case "ANTIFREEZE":
+      return "relay-breakdown__cell relay-breakdown__cell--mode-antifreeze";
+  }
   switch (state) {
     case "ON":
       return "relay-breakdown__cell relay-breakdown__cell--on";
@@ -97,15 +104,18 @@ export function RelayBreakdownGrid({ relay, timestamps, interval }: RelayBreakdo
 
   return (
     <div className="relay-breakdown__grid" data-relay-id={relay.relay_id} data-relay-type={relay.type}>
-      {rows.map((row) => (
+      {rows.map((row, rowIndex) => (
         <Fragment key={row.key}>
-          <span className="relay-breakdown__hour">{row.label}</span>
+          <span className="relay-breakdown__hour">
+            {row.repeated || rowIndex % 4 === 0 || rowIndex === rows.length - 1 ? row.label : ""}
+          </span>
           {row.cells.map((cell, cellIndex) => (
             <span
               key={cell.start.toISOString()}
-              className={cellClassName(cell.state)}
+              className={cellClassName(cell.state, cell.mode)}
               title={cellTitle(cell)}
               data-state={cell.state ?? ""}
+              data-mode={cell.mode ?? ""}
               style={cellIndex === 0 && row.offset > 0 ? { gridColumnStart: row.offset + 2 } : undefined}
             />
           ))}

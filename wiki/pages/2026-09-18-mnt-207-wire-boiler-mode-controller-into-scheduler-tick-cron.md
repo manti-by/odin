@@ -1,9 +1,11 @@
 ---
 title: 'MNT-207: Wire boiler mode controller into scheduler tick / cron'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-09-18'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: MNT-207 implemented BoilerModeController with a testable wrapper and wired it into APScheduler as a DST-safe five-minute interval job, though the scheduled job was later commented out pending MNT-216 while leaving the controller service intact.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f4b5201d1ffecEL0NTp7C5FSiC
 services: [__init__, controller, mode, scheduler, test_boiler_mode_controller, pyproject, uv]
 branch: mnt-207-wire-boiler-mode-controller-into-scheduler-tick-cron

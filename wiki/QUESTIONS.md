@@ -1,6 +1,6 @@
 ---
 title: odin Wiki — Open Questions
-generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
+generated: {by: 'process:demetra', at: '2026-12-29T00:00:00Z'}
 description: This reference page tracks unresolved wiki discrepancies for human review and explains how answers are applied and moved to Resolved, with one open question about the missing MNT-275 session id.
 type: Reference
 status: stable

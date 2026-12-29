@@ -1,9 +1,11 @@
 ---
 title: 'Fix React SPA dev-mode issues: docs, proxy, base path, StrictMode Loading bug'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-08-24'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: A debugging session updated project documentation for the React SPA migration and resolved two local development bugs where Vite redirected the root path to /static/ and React 18 StrictMode left dashboard tiles stuck loading, fixing both by scoping the Vite static base path to production, restoring the local Django proxy, and removing a broken mount-tracking ref in favor of fetch staleness checks so all tiles render live data in development.
 type: debug
 status: stable
+resolution: resolved
 session_id: ses_opencode_2026-08-24-react-spa-dev
 services: [frontend, core]
 branch: master

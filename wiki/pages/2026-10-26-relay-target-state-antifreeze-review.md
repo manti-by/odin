@@ -1,9 +1,11 @@
 ---
 title: RelayTargetStateService review — antifreeze fail-safe and rule order
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: This page documents a code review of a draft rewrite of RelayTargetStateService for the antifreeze fail-safe and rule ordering, detailing how the flawed implementation was corrected with a separate weather mode enum, a shared two-hour weather freshness check, restored manual controls across all relay types, and updated documentation and tests resulting in 539 passing odin tests.
+date: '2026-10-26'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "This page documents a code review of a draft rewrite of RelayTargetStateService for the antifreeze fail-safe and rule ordering, detailing how the flawed implementation was corrected with a separate weather mode enum, a shared two-hour weather freshness check, restored manual controls across all relay types, and updated documentation and tests resulting in 539 passing odin tests, with later notes recording FALLBACK removal and the 20-minute cycle window."
 type: code-review
 status: stable
+resolution: resolved
 session_id: ses_relay_target_state_antifreeze_review_2026_10_26
 services: [relays-services, boiler-mode, weather-models]
 branch: master
@@ -134,7 +136,14 @@ Servo:
 6. `SUMMER` and `MIDSEASON` → `(OFF, band)`.
 7. Default band → cycle window `(OFF, CYCLE)`, then sensor regulation `BASIC`, else `(OFF, FALLBACK)`.
 
-Valve: `force_state`, then override, else `(UNKNOWN, FALLBACK)`.
+Valve: `force_state`, then override, else `(UNKNOWN, UNKNOWN)`.
+
+> **Note 2026-12-16 (Consistency Agent):** `RelayMode.FALLBACK` was removed on 2026-12-16. The
+> current default outcomes are: pump with no matching schedule period → `(ON, BASIC)`; servo inside
+> the hysteresis dead-band → persisted state (`ON` held, otherwise `OFF`) + `BASIC`; valves and
+> unknown types → `(UNKNOWN, UNKNOWN)`. The `FALLBACK` mentions above are the historical rule order
+> as reviewed on 2026-10-26. The shared cycle predicate also became `minute < 20` (`[H:00, H:20)`)
+> on the same day.
 
 Weather band: a row is usable only when it has a temperature and is at most two hours old. `temp < -8` is
 antifreeze, `-8 ≤ temp < 10` is the default band, `temp ≥ 10` is midseason, the existing Steadman gate still

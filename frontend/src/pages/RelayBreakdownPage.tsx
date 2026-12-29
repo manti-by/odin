@@ -82,6 +82,25 @@ export function RelayBreakdownPage() {
         ))}
       </fieldset>
 
+      <div className="relay-legend" aria-label="Relay state colors">
+        <span className="relay-legend__item">
+          <span className="relay-legend__swatch relay-legend__swatch--red" />
+          Off (On for pumps)
+        </span>
+        <span className="relay-legend__item">
+          <span className="relay-legend__swatch relay-legend__swatch--navy" />
+          On (Off for pumps)
+        </span>
+        <span className="relay-legend__item">
+          <span className="relay-legend__swatch relay-legend__swatch--cycle" />
+          Cycle
+        </span>
+        <span className="relay-legend__item">
+          <span className="relay-legend__swatch relay-legend__swatch--antifreeze" />
+          Antifreeze
+        </span>
+      </div>
+
       {loading && data === null && <p className="tile__loading">Loading...</p>}
       {error && (
         <p className="error" role="alert">

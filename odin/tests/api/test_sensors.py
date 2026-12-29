@@ -51,6 +51,17 @@ class TestSensorsAPI:
         sensor.refresh_from_db()
         assert sensor.context["target_temp"] == "25.5"
 
+    @pytest.mark.parametrize("target_temp", ["not-a-number", "NaN", "Infinity"])
+    def test_sensors__update_rejects_invalid_target_temp(self, target_temp: str) -> None:
+        sensor: Sensor = SensorFactory(context={"target_temp": "20.0"})  # noqa
+        url = reverse("api:v1:sensors:update", args=(sensor.sensor_id,))
+
+        response = self.client.patch(url, data={"context": {"target_temp": target_temp}}, format="json")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        sensor.refresh_from_db()
+        assert sensor.context["target_temp"] == "20.0"
+
     def test_sensors__list_empty(self):
         """Test that list returns an empty result when no sensors exist."""
         response = self.client.get(self.url, format="json")

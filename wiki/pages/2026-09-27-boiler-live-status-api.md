@@ -1,9 +1,11 @@
 ---
 title: Boiler tile shows no temperatures — API returns override, not live status
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-09-27'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: The boiler dashboard tile showed missing temperatures because the boiler status API only exposed override setpoints, so the API and frontend tile were updated to return and display live ebusd temperatures, setpoints, and modulation, with all tests and checks passing.
 type: debug
 status: stable
+resolution: resolved
 session_id: ses_boiler_live_status_api_2026_09_27
 services: [boiler, main]
 branch: master

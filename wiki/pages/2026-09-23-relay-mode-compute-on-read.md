@@ -1,9 +1,11 @@
 ---
 title: Relay mode computed on read
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: Stale persisted Relay mode values that caused servos sharing a pump to show inconsistent dashboard modes were resolved by adding a non-persisting target-state helper on the Relay model and computing mode and target state on read in both the CRUD and dashboard serializers, aligning live API responses with all 327 tests and checks passing while leaving database column drift and pump-state lag as follow-ups.
+date: '2026-09-23'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "Stale persisted Relay mode values that caused servos sharing a pump to show inconsistent dashboard modes were resolved by adding a non-persisting target-state helper on the Relay model and computing mode and target state on read in both the CRUD and dashboard serializers, with later notes recording CYCLE, the 20-minute window, and FALLBACK removal."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f36363e46ffe9xrDG6f28XcHL8
 services: [api, relays]
 branch: master
@@ -179,6 +181,12 @@ SERVO-HL  stored mode=IGNORED   | RelaySerializer=MIDSEASON | Dashboard=MIDSEASO
 > The batch force actions publish a freshly computed `(state, mode)` pair without persisting
 > `mode`. The core claim is unchanged: serializers compute `mode`/`target_state` on read and
 > never trust the stored column.
+>
+> **Note 2026-12-16 (Consistency Agent):** the mode set changed again: `RelayMode.FALLBACK` was
+> removed on 2026-12-16. A pump with no matching schedule period now returns `(ON, BASIC)`, a servo
+> inside its hysteresis dead-band holds its persisted state with `BASIC`, and valves/unknown types
+> return `(UNKNOWN, UNKNOWN)`. The shared cycle window also moved from `minute < 30` to
+> `minute < 20` (20 minutes on even hours).
 
 
 ---
