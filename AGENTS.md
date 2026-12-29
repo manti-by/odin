@@ -34,11 +34,12 @@ It uses Django 6 with Django REST Framework, PostgreSQL, Redis, and modern Pytho
   settings module, bind address, auth token) live in `mcp_server/config.py`; the rest of the package is
   project-agnostic. Its tests are in `./mcp_server/tests/`
 - React + TypeScript SPA (Vite + Bun + Biome) in `./frontend/` — dashboard UI, built to `frontend/dist/`
-- Public-facing Django templates/static JS/CSS are no longer rendered (orphans still on disk
-  under `./odin/templates/` and `./odin/static/{css,js}/`, slated for deletion); only the Django
-  admin assets under `./odin/templates/admin/`, `./odin/static/css/admin/`, and
-  `./odin/static/js/admin/` are live
-- Shared static assets (favicons, images, fonts) live in `./odin/static/`
+- Public-facing Django templates/static JS/CSS are no longer rendered (old templates under
+  `./odin/templates/` and old `./odin/static/{css,js}/` files are orphans slated for deletion),
+  except `odin/templates/chart.svg`, which still renders the gauge SVG for
+  `GET /api/v1/core/chart/`; the live Django admin assets are under `./odin/templates/admin/`,
+  `./odin/static/css/admin/`, and `./odin/static/js/admin/`
+- Shared static assets (favicons, images, fonts, `css/fonts.css`) live in `./odin/static/`
 - Nginx configuration in `./configs/`
 
 ## Git Workflow
@@ -104,7 +105,8 @@ frontend-install && make frontend`) before the first `collectstatic` /
 cd frontend
 bun install                  # Install JS dependencies
 bun run dev                  # Vite dev server on http://localhost:5173
-                             # (proxies /api, /admin, /static to Django)
+                             # (proxies /api, /admin, /static to Django;
+                             #  VITE_PROXY_TARGET overrides http://127.0.0.1:8000)
 bun run build                # Type-check + production build to frontend/dist
 bun run typecheck            # tsc -b --noEmit only
 bun run lint                 # Biome check
@@ -182,7 +184,7 @@ PostgreSQL must be running for `make test` — `test.py` inherits the Postgres c
 and every DB-backed test errors with `OperationalError` otherwise. `make django-checks` uses the
 in-memory SQLite settings and needs no server; `mcp_server/tests/` needs no database at all.
 Inside the platform compose network the suite instead points at Postgres/Redis via `DB_HOST` /
-`DB_*` env vars (`odin/settings/test.py:22`); `POSTGRES_*` / `REDIS_URL` win whenever they are set.
+`DB_*` env vars (`odin/settings/test.py:21`); `POSTGRES_*` / `REDIS_URL` win whenever they are set.
 
 ### Code Quality
 
@@ -277,12 +279,12 @@ def schedule_update_weather():
 
 - `Relay.state`/`Relay.mode` are persisted columns, but the API computes `mode`/`target_state` on
   read via `Relay.get_target_state()` — never trust the stored `mode` in responses
-  (`odin/api/v1/relays/serializers.py:17`).
+  (`odin/api/v1/relays/serializers.py:29-34`).
 - `RelayState` is `ON`/`OFF`/`UNKNOWN` only (`IGNORED` was removed); `RelayMode.IGNORED` still
   exists (servo whose related pump is off).
 - `perform_update` recomputes and persists `state`+`mode`, publishes via `RedisBus`, and records a
-  `RelayLog` row via `RelayLogService.log_change()` (`odin/api/v1/relays/views.py:52`,
-  `odin/apps/relays/services.py:86`); servos link to their pump via the nullable
+  `RelayLog` row via `RelayLogService.log_change()` (`odin/api/v1/relays/views.py:56-86`,
+  `odin/apps/relays/services.py:110`); servos link to their pump via the nullable
   `related_relay` self-FK.
 - Antifreeze fail-safe: `RelayTargetStateService.get_target_state()` answers `ANTIFREEZE` **first**,
   but only for missing/unusable weather or `outside_temp < -8` — pump `(ON, ANTIFREEZE)`, servo
@@ -317,23 +319,25 @@ def schedule_update_weather():
   resulting state/mode transition separately, so one batch force can produce two `RelayLog` rows
   per relay (force-state change + applied transition).
 - Force and override share one helper, `RelayTargetStateService.get_manual_target_state()`
-  (`odin/apps/relays/services.py:232`), which returns `(state, mode)` or `None` and applies the
+  (`odin/apps/relays/services.py:328`), which returns `(state, mode)` or `None` and applies the
   state verbatim (no servo inversion). Every type calls it in the same position, so an unsupported
   force/override never silently disappears from the API. The heat direction (pump `ON`, servo open)
   is also the fail-safe answer; the stop direction only lands when the fail-safe did not fire and,
   for a servo, the linked pump is on — `IGNORED` beats a forced or overridden close.
 - Weather bands come from `RelayTargetStateService.get_weather_mode()`
-  (`odin/apps/relays/services.py:203`), which returns the private `WeatherMode` enum
+  (`odin/apps/relays/services.py:299`), which returns the private `WeatherMode` enum
   (`NONE`/`ANTIFREEZE`/`DEFAULT`/`MIDSEASON`/`SUMMER`) rather than a `RelayMode`: "no usable weather"
   and the `-8 … 10 °C` default band must stay distinguishable, and only the reported mode is mapped
   back to `RelayMode`. `ANTIFREEZE` (`outside_temp < -8`) and the midseason edges stay on the
   **raw** temperature, so the fail-safe heat answer never depends on fetched humidity/wind.
 - A weather row counts only through `get_latest_weather()` (`odin/apps/weather/services.py:18`):
   it needs a temperature, a `period` within two hours of now in either direction, and a `synced_at`
-  within the last two hours (`WEATHER_MAX_AGE`). `Weather.objects.current()` is ageless and, having
-  no ordering, falls back to the highest pk — which can be a _future_ forecast slot — so relay and
-  boiler logic must not call it directly; the dashboard tile still does. `BoilerModeService.get_target_mode()`
-  shares the helper, so the boiler and the relays agree on what "no weather" means.
+  within the last two hours (`WEATHER_MAX_AGE`). `Weather.objects.current()` only checks the
+  current-hour window and otherwise falls back to the highest pk — which can be a stale or _future_
+  forecast slot — so relay and boiler logic must not call it directly; the weather current API
+  endpoint (`odin/api/v1/weather/views.py:15`) uses `get_latest_weather()` instead.
+  `BoilerModeService.get_target_mode()` shares the helper, so the boiler and the relays agree on
+  what "no weather" means.
 - Midseason (`10 <= outside_temp < 17`): pump runs only in the active daytime window (`hour >= 6 and
 hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the whole band. Above
   17 °C the band extends to `outside_temp < 20` while the Steadman apparent temperature
@@ -344,13 +348,13 @@ hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the who
 - Schedule cycle: when none of the higher-priority rules applies (`FORCED`, `OVERRIDE`, servo `UNKNOWN`,
   servo `IGNORED`, `SUMMER`, `ANTIFREEZE`, `MIDSEASON`), the relay is forced open for 30 minutes
   every 2 hours — `hour % 2 == 0 and minute < 30`, **no night guard**, so 00:00–00:30 runs too
-  (`odin/apps/relays/services.py:272`). Pump `(ON, CYCLE)`, servo `(OFF, CYCLE)`. Outside the
+  (`odin/apps/relays/services.py:237`). Pump `(ON, CYCLE)`, servo `(OFF, CYCLE)`. Outside the
   window the schedule applies as usual (`BASIC`, or `FALLBACK` with no matching period). Midseason
   keeps its own, _different_ night guard — do not merge the two rules.
 - `RedisBus.publish_relay_control(relay_id, state, mode, user)` requires `mode` and puts it in the
   envelope. Both call sites publish the **freshly computed** pair, not the stored column: the API
   view recomputes it in `perform_update` and passes the acting user
-  (`odin/api/v1/relays/views.py:78`); `RelayAdmin.save_model` publishes
+  (`odin/api/v1/relays/views.py:82`); `RelayAdmin.save_model` publishes
   `obj.get_target_state()` (`odin/apps/relays/admin.py:210`). Passing `obj.mode` there would send a
   stale mode next to a fresh state.
 - The `consumer` command applies both `state` and `mode` from a `RELAY_STATE_UPDATE` envelope
@@ -358,6 +362,11 @@ hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the who
   `GET /api/v1/relays/<relay_id>/`. A missing, `null` or unknown mode leaves the stored column
   untouched, so valve updates from an older coruscant never clobber it. `Relay.refresh_state()`
   applies `mode` from `relays:state:<relay_id>` on the same terms.
+- Relay breakdown (MNT-349): `GET /api/v1/relays/breakdown/` returns forward-filled 5-minute
+  state/mode buckets from `RelayLog` for active relays (optional `relay_id`, `start`/`end`; default
+  24 h, max 7 days) via `get_relay_breakdown()` (`odin/apps/relays/services.py:137`,
+  `odin/api/v1/relays/views.py:89`); the SPA route `/relays` renders the grid
+  (`frontend/src/pages/RelayBreakdownPage.tsx`).
 
 ### Sensor data
 

@@ -1,6 +1,6 @@
 ---
 title: 'CH-22: Batch force update'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
 description: Added batch force-state actions (force_on, force_off, clear_force_state) to Django relay admin with transactional updates, audit logging, and Redis publishing while maintaining consistency with single-relay behavior.
 type: implementation
 status: stable
@@ -16,6 +16,17 @@ related: [2026-09-29-relay-log-consumer-fixes.md, 2026-10-27-mnt-267-override-sc
 
 ## TL;DR
 Added three Django admin list-page actions (`force_on`, `force_off`, `clear_force_state`) to batch update relay forced states. Each action persists the new `force_state` atomically, audits the change, and publishes the resulting `(state, mode)` pair to Redis. The implementation mirrors the single-relay behavior from `RelayAdmin.save_model` while adding proper transaction isolation with `select_for_update`.
+
+> **Note 2026-12-29 (Consistency Agent):** the "mirrors `RelayAdmin.save_model`" and audit wording
+> above needs nuance. `save_model` does not call `RelayLogService` — it only persists and publishes,
+> and the consumer writes the resulting state/mode audit row. `_apply_force_state` deliberately
+> differs: it snapshots and writes one `RelayLog` row for the `force_state` change synchronously
+> inside the transaction (the consumer, snapshotting after the save, could not recover the old
+> `force_state`), then publishes the freshly computed `(state, mode)` pair after commit. The
+> consumer logs the resulting transition separately when it processes the envelope, so one batch
+> force can produce two `RelayLog` rows per relay (force-state change + applied transition); the
+> second row depends on the consumer. See the `_apply_force_state` docstring in
+> `odin/apps/relays/admin.py`.
 
 ## Overview
 The change adds batch force-state controls to the relay admin interface while maintaining consistency with existing single-relay behavior. Key aspects:

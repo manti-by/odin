@@ -1,6 +1,6 @@
 ---
 title: 'MNT-349: Relays swithes breakdown'
-generated: {by: demetra, at: '2026-12-15T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
 description: Implemented a relay switch breakdown feature showing ON/OFF state history in 5-minute intervals over 24 hours, with backend aggregation from RelayLog, a new API endpoint, and frontend grid visualization grouped by relay type (PUMP/SERVO/VALVE), as part of MNT-349.
 type: implementation
 status: stable
@@ -9,7 +9,7 @@ services: [README, Header, RelayBreakdownGrid, relays, main, RelayBreakdownPage,
 branch: mnt-349-relays-swithes-breakdown
 tickets: [MNT-349]
 tags: [wiki, feature, backend, frontend]
-related: [2026-09-28-mnt-226-relay-state-log.md, 2026-09-29-relay-log-consumer-fixes.md, 2026-09-22-mnt-217-relay-schedule-component.md]
+related: [2026-09-28-mnt-226-relay-state-log.md, 2026-09-29-relay-log-consumer-fixes.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-12-15-relays-page-live-iteration.md]
 ---
 
 # MNT-349: Relays swithes breakdown
@@ -17,6 +17,15 @@ related: [2026-09-28-mnt-226-relay-state-log.md, 2026-09-29-relay-log-consumer-f
 ## TL;DR
 
 Implemented a relay switch breakdown feature that shows the ON/OFF state history of relays in 5-minute intervals over the last 24 hours. The backend aggregates data from `RelayLog` into fixed buckets, while the frontend renders an hour-row × 5-minute-column grid per relay, grouped by relay type. The implementation includes a new API endpoint, frontend components, and comprehensive tests.
+
+> **Note 2026-12-29 (Consistency Agent):** two points are clarified by the later
+> [Relays page live iteration: aligned window, filters, squares, servo colors, linked ordering](/pages/2026-12-15-relays-page-live-iteration.md)
+> pass. The grid tooltip shows the bucket's time range, state and mode — not a per-switch "reason"
+> (no reason field is stored). And the frontend described in Step 4 has since changed: it requests
+> an hour-aligned 24h window, defaults to the Servo type filter, renders 14 px square cells with
+> inverted servo colors and flex-wrapped groups, and shows only relays linked to active/visible
+> dashboard sensors in sensor order. The API endpoint and `get_relay_breakdown()` in Steps 1–3 are
+> unchanged; the backend default window still ends at the current 5-minute bucket.
 
 ## Overview
 

@@ -1,6 +1,6 @@
 ---
 title: 'MNT-254: Spin up MCP server in a local network'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
 description: MNT-254 implemented bearer-authenticated Streamable HTTP network transport on port 7750 for the MCP server alongside systemd deployment, nginx TLS termination, OpenCode configuration, and database column filtering while preserving stdio debugging, with all 894 tests passing.
 type: implementation
 status: stable
@@ -137,6 +137,12 @@ Updated to use remote endpoint with bearer token:
 > endpoint; the currently registered client endpoint is `http://192.168.1.100/mcp`
 > (`opencode.json` in the repo root — nginx terminates TLS on the 443 vhost and proxies `/mcp`
 > there). Treat the snippet as the as-built record, not the current registration.
+>
+> **Note 2026-12-29 (Consistency Agent):** the 2026-12-11 note above is outdated. `opencode.json`
+> in the repo root now registers `https://odin.manti.by/mcp` (changed in CH-22 commit `315bc98`),
+> matching the `https://` scheme rather than the snippet's old `192.168.1.100` host. Plain
+> `http://192.168.1.100/mcp` reaches Django, not the MCP server; nginx terminates TLS on the 443
+> vhost and proxies `/mcp` to `127.0.0.1:7750`.
 
 ## Test Results
 

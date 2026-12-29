@@ -1,6 +1,6 @@
 ---
 title: Relay state sync — admin refresh and Redis consumer
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
 description: This page documents adding immediate relay state synchronization in ODIN by refreshing state on Django admin loads and extending the existing Redis consumer to handle RELAY_STATE_UPDATE messages without introducing a new systemd service, passing all lint checks and 49 tests.
 type: implementation
 status: stable
@@ -163,6 +163,10 @@ def process_relay_message(self, message: dict[str, Any]) -> None:
 > treats relay messages as wake-up signals — it validates the envelope and applies `state` (plus a
 > valid `mode`) directly, then audits via `RelayLogService` (`consumer.py`,
 > `_handle_relay_message`). And `build_index_context()` no longer exists anywhere under `odin/`
+>
+> **Note 2026-12-29 (Consistency Agent):** handler-name correction to the 2026-12-11 note: the
+> consumer method is `process_relay_message` (`odin/apps/core/management/commands/consumer.py:108`),
+> not `_handle_relay_message`.
 > (removed by MNT-218), so the O(n) `refresh_state()` follow-up below is discharged. The consumer
 > tests now live in `odin/tests/commands/test_consumer.py` (15 test functions), not the
 > `test_consume_sensors.py` — 7 passed inventory above.
