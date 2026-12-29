@@ -1,14 +1,16 @@
 ---
 title: 'Relays page live iteration: aligned window, filters, squares, servo colors, linked ordering'
-generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-15T15:42:12Z'}
-description: Iterated the /relays breakdown UI against the live backend on a Vite dev server, adding hour-aligned windows, type filters, square cells, inverted servo colors, horizontal wrapping, and visibility/order filtering from linked dashboard sensors, after diagnosing a stale collectstatic 404 for the SPA bundle.
+date: '2026-12-15'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "Iterated the /relays breakdown UI against the live backend, replaced RelayMode.FALLBACK with hysteresis dead-band state holding plus BASIC/UNKNOWN fallbacks, shortened the shared cycle window to 20 minutes, and made deploy run collectstatic via make static."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_d85d77fa8ffeBtHmQCLbXnems5
-services: [RelayBreakdownPage, RelayBreakdownGrid, components, vite.config, relays, sensors-dashboard, INDEX]
+services: [RelayBreakdownPage, RelayBreakdownGrid, components, vite.config, relays, services, models, 0013_remove_relay_mode_fallback, sensors-dashboard, INDEX]
 branch: "-"
 tickets: []
-tags: [frontend, react, vite, relays, dev-server, ux]
+tags: [frontend, react, vite, relays, dev-server, ux, hysteresis, relay-mode]
 related: [2026-12-14-mnt-349-relay-switches-breakdown.md, 2026-09-23-mnt-218-split-dashboard-api.md]
 ---
 
@@ -30,7 +32,7 @@ For live design iteration, the Vite dev server proxies to the production backend
 
 - `index_view` serves `frontend/dist/index.html` live, which referenced new hashed files (`index-D-uFYbL2.js`, `index-laYp1Zo6.css`).
 - nginx's `/static/` location aliases `/home/manti/www/odin/static/`, which still held the old build (`index-DqHnoGaL.js`, `index-SKv0DXh_.css`).
-- `make deploy` intentionally skips `collectstatic`, so rebuilds leave the static tree stale. Running `uv run manage.py collectstatic --no-input` copied the missing bundles; `make static` must be run after frontend builds on the server.
+- At the time, `make deploy` skipped `collectstatic`, so rebuilds left the static tree stale. Running `uv run manage.py collectstatic --no-input` copied the missing bundles; `make static` had to be run after frontend builds on the server. (Update 2026-12-16: `make deploy` now calls `make static` — see the update below.)
 
 ## Step 2 — Point the Vite dev server at the live backend
 
@@ -87,6 +89,39 @@ Because the dashboard endpoints return only active and visible sensors sorted by
 - Live Playwright verification — `/relays` renders the default Servo filter, 5 linked servos in sensor order, square 14×14 cells, and expected inverted colors
 - `uv run manage.py collectstatic --no-input` — copied missing hashed assets to `static/assets/`
 - Backend tests not run (no backend files changed)
+
+## Update — 2026-12-16 19:22
+
+Replaced the `FALLBACK` relay mode entirely with hysteresis dead-band state holding and `BASIC`/`UNKNOWN` fallbacks.
+
+### Servo hysteresis dead-band
+
+**File:** odin/apps/relays/services.py
+
+`get_servo_target_state()` previously returned `OFF + FALLBACK` whenever the calibrated temperature sat inside the hysteresis band around the schedule target, so `SERVO-HL` flapped between modes and produced log noise (observed at 24.80 °C with target 25.0 °C day / 22.5 °C night and effective hysteresis 0.5). The dead-band now holds the persisted state and reports `BASIC`:
+
+```python
+held_state = RelayState.ON if self.relay.state == RelayState.ON else RelayState.OFF
+return held_state, RelayMode.BASIC
+```
+
+`None` and `UNKNOWN` persisted states fall back to `OFF`.
+
+### Remove RelayMode.FALLBACK
+
+- Removed `FALLBACK` from `RelayMode` in `odin/apps/relays/models.py` and added migration `0013_remove_relay_mode_fallback.py` altering `Relay.mode`, `RelayLog.old_mode`, and `RelayLog.new_mode`.
+- Pump schedules with no matching period now return `ON + BASIC`; valves and unknown relay types return `UNKNOWN + UNKNOWN`.
+- Frontend removed the `FALLBACK` cell mapping, orange warning token/swatch styles, and legend entry in `RelayBreakdownGrid.tsx`, `RelayBreakdownPage.tsx`, `components.css`, and `tokens.css`.
+- Updated `AGENTS.md` relay notes and all tests that referenced `FALLBACK`; added parametrized servo dead-band tests covering `ON`, `OFF`, `None`, and `UNKNOWN` states.
+- Test Results: `uv run pytest --create-db --disable-warnings --ds=odin.settings.test odin/` — 697 passed; `ruff check`, `ty check`, Django migration/check commands, `bun run lint`, and `bun run typecheck` passed.
+
+### Cycle window shortened to 20 minutes
+
+The shared cycle predicate `RelayTargetStateService.is_cycle_window()` was changed from `hour % 2 == 0 and minute < 30` to `hour % 2 == 0 and minute < 20` (`odin/apps/relays/services.py`), so both the midseason pump cadence and the schedule `CYCLE` rule now use a half-open `[H:00, H:20)` window. The `test_relays.py` window parametrizations moved from `(0, 10, 29)` to `(0, 10, 19)` while the outside-window cases stay `(30, 45, 59)`. The service docstring/comments, `AGENTS.md`, and the relay wiki pages now describe the 20-minute window.
+
+### `make deploy` collects static files
+
+`Makefile` now runs `make static` (which builds the frontend and runs `collectstatic`) instead of `make frontend` in the `deploy` target, and `AGENTS.md` was updated accordingly: skipping `collectstatic` after a frontend build leaves `/static/` serving stale hashed bundles and causes 404s.
 
 ## Follow-ups
 

@@ -415,7 +415,7 @@ class TestRelayAdminBatchForceState:
         self.relay.refresh_from_db()
         assert self.relay.force_state is None
         mock_publish.assert_called_once_with(
-            relay_id=self.relay.relay_id, state=RelayState.ON, mode=RelayMode.FALLBACK, user=self.user
+            relay_id=self.relay.relay_id, state=RelayState.ON, mode=RelayMode.BASIC, user=self.user
         )
 
     def test_action_only_touches_the_selected_relays(self, client: MagicMock) -> None:
@@ -459,7 +459,7 @@ class TestRelayAdminBatchForceState:
             patch("odin.apps.relays.admin.RedisBus.publish_relay_control", return_value=True) as mock_publish,
             patch(
                 "odin.apps.relays.services.RelayTargetStateService.get_target_state",
-                side_effect=[(RelayState.ON, RelayMode.FALLBACK), RuntimeError("boom")],
+                side_effect=[(RelayState.ON, RelayMode.FORCED), RuntimeError("boom")],
             ),
             pytest.raises(RuntimeError),
         ):

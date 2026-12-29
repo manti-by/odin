@@ -1,9 +1,11 @@
 ---
 title: Relay state sync — admin refresh and Redis consumer
+date: '2026-09-11'
 generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
 description: This page documents adding immediate relay state synchronization in ODIN by refreshing state on Django admin loads and extending the existing Redis consumer to handle RELAY_STATE_UPDATE messages without introducing a new systemd service, passing all lint checks and 49 tests.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f6fa428f0ffeMnvUy6e1mzal4k
 services: [relays, sensors, core]
 branch: master

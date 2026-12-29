@@ -1,9 +1,11 @@
 ---
 title: MNT-253 — Midseason humidity & wind research
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-10-22'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: MNT-253 investigated how wind and humidity affect midseason relay control and indoor cooling, found that conduction dominates indoor heat loss, and resulted in a merged asymmetric Steadman apparent-temperature gate on the upper midseason edge while keeping the lower edge, missing-data fallback, and antifreeze protection on raw temperature.
 type: investigation
 status: stable
+resolution: resolved
 session_id: ses_mnt253_midseason_weather_research_2026_10_22
 services: [weather, relays-services]
 branch: feature/mnt-253-midseason-updates

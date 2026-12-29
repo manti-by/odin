@@ -117,7 +117,7 @@ Makefile shortcuts (run from the project root):
 
 ```bash
 make frontend-install        # bun install --cwd frontend
-make frontend                # install + build (run by `make deploy`)
+make frontend                # install + build (also run by `make static`)
 make frontend-dev            # install + Vite dev server on :5173
 make frontend-lint           # biome check
 make frontend-typecheck      # tsc -b --noEmit
@@ -127,6 +127,8 @@ make frontend-check          # lint + typecheck (run by `make check` / `make ci`
 `make static` depends on `make frontend`, so `collectstatic` always sees the
 latest build. See [`frontend/README.md`](frontend/README.md) for the
 component layout, API client, PWA configuration, and session/CSRF details.
+`VITE_PROXY_TARGET` overrides the dev proxy target (defaults to
+`http://127.0.0.1:8000`).
 
 Dev-only gotchas: Silk profiler is wired only under `DEBUG` (`odin/urls.py:40-45`), and the SPA
 catch-all explicitly excludes `silk` (`odin/urls.py:34`) — keep any new non-SPA route out of that
@@ -256,9 +258,10 @@ def queue_sync_sensor_data(sensor_id: str):
 - Define jobs in `odin/apps/core/scheduler.py` within the app
 - Use `scheduler.scheduled_job` for scheduling
 - Live jobs: `update_weather` (30 min), `update_voltage` (5 min), `update_exchange_rates` (4 h),
-  `fetch_traffic` (15 min), `log_boiler_status` (1 h, enqueued on the RQ `default` queue).
+  `fetch_traffic` (15 min), `update_relays` (1 min, recomputes/persists relay state and mode),
+  `log_boiler_status` (1 h, enqueued on the RQ `default` queue).
   `video_scan` (`VIDEO_SCAN_INTERVAL`, 1 min) is commented out at the end of `scheduler.py`
-  (`scheduler.py:82-89`) — run `video_scan` manually until it is re-enabled.
+  (`scheduler.py:98-105`) — run `video_scan` manually until it is re-enabled.
   `update_boiler_mode` is commented out (disabled 2026-09-22, MNT-216 pending) — the
   boiler controller does not run periodically.
 
@@ -281,11 +284,17 @@ def schedule_update_weather():
   read via `Relay.get_target_state()` — never trust the stored `mode` in responses
   (`odin/api/v1/relays/serializers.py:29-34`).
 - `RelayState` is `ON`/`OFF`/`UNKNOWN` only (`IGNORED` was removed); `RelayMode.IGNORED` still
-  exists (servo whose related pump is off).
+  exists (servo whose related pump is off). `RelayMode.FALLBACK` was removed; migration
+  `0013_remove_relay_mode_fallback.py` drops it from `Relay.mode` and both `RelayLog` mode fields.
 - `perform_update` recomputes and persists `state`+`mode`, publishes via `RedisBus`, and records a
   `RelayLog` row via `RelayLogService.log_change()` (`odin/api/v1/relays/views.py:56-86`,
   `odin/apps/relays/services.py:110`); servos link to their pump via the nullable
   `related_relay` self-FK.
+- `update_relay_states()` (`odin/apps/relays/services.py:448`) reconciles active relays every minute
+  from the scheduler (`update_relays`): it persists the computed `(state, mode)`, logs transitions,
+  and publishes `RedisBus.publish_relay_control` when the state changes to `ON`/`OFF`. Clock-driven
+  edges (`CYCLE` windows, schedules) thus reach `RelayLog` even when the physical relay does not
+  change.
 - Antifreeze fail-safe: `RelayTargetStateService.get_target_state()` answers `ANTIFREEZE` **first**,
   but only for missing/unusable weather or `outside_temp < -8` — pump `(ON, ANTIFREEZE)`, servo
   `(OFF, ANTIFREEZE)`. It outranks `force_state` and the override schedule, so a pump cannot be
@@ -303,7 +312,8 @@ def schedule_update_weather():
   rejected by the serializers. Hand-edited context data (a context that is not an object, non-dict
   period entries, non-string or non-list values) is skipped by `RelayTargetStateService` instead of
   raising. `RelayMode.OVERRIDE` needs migration
-  `0012_alter_relay_mode_alter_relaylog_new_mode_and_more` (MNT-255, MNT-259).
+  `0012_alter_relay_mode_alter_relaylog_new_mode_and_more` (MNT-255, MNT-259); migration
+  `0013_remove_relay_mode_fallback.py` removes `RelayMode.FALLBACK`.
 - Both schedules are editable in the relay admin: the change page renders
   `odin/templates/admin/schedule.html` and `override_schedule.html` (the override rows come from
   `_override_period_row.html`) driven by `odin/static/js/admin/schedule.js`. `RelayAdmin.save_model`
@@ -319,13 +329,13 @@ def schedule_update_weather():
   resulting state/mode transition separately, so one batch force can produce two `RelayLog` rows
   per relay (force-state change + applied transition).
 - Force and override share one helper, `RelayTargetStateService.get_manual_target_state()`
-  (`odin/apps/relays/services.py:328`), which returns `(state, mode)` or `None` and applies the
+  (`odin/apps/relays/services.py:327`), which returns `(state, mode)` or `None` and applies the
   state verbatim (no servo inversion). Every type calls it in the same position, so an unsupported
   force/override never silently disappears from the API. The heat direction (pump `ON`, servo open)
   is also the fail-safe answer; the stop direction only lands when the fail-safe did not fire and,
   for a servo, the linked pump is on — `IGNORED` beats a forced or overridden close.
 - Weather bands come from `RelayTargetStateService.get_weather_mode()`
-  (`odin/apps/relays/services.py:299`), which returns the private `WeatherMode` enum
+  (`odin/apps/relays/services.py:298`), which returns the private `WeatherMode` enum
   (`NONE`/`ANTIFREEZE`/`DEFAULT`/`MIDSEASON`/`SUMMER`) rather than a `RelayMode`: "no usable weather"
   and the `-8 … 10 °C` default band must stay distinguishable, and only the reported mode is mapped
   back to `RelayMode`. `ANTIFREEZE` (`outside_temp < -8`) and the midseason edges stay on the
@@ -339,24 +349,29 @@ def schedule_update_weather():
   `BoilerModeService.get_target_mode()` shares the helper, so the boiler and the relays agree on
   what "no weather" means.
 - Midseason (`10 <= outside_temp < 17`): pump runs only in the active daytime window (`hour >= 6 and
-hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the whole band. Above
+hour % 2 == 0 and minute < 20`); servos stay open (`OFF, MIDSEASON`) for the whole band. Above
   17 °C the band extends to `outside_temp < 20` while the Steadman apparent temperature
   (`odin/apps/weather/services.py:apparent_temp`, `AT = Ta + 0.33e − 0.70ws − 4.00`) is `< 17` —
   a windy warm day keeps cycling the pump, a calm one stays `SUMMER`. Any missing `humidity`/
   `wind_speed` degrades to the raw-temp band (MNT-253). The lower edge became inclusive on
   2026-10-26, so `10.0 °C` is midseason, not the default band.
 - Schedule cycle: when none of the higher-priority rules applies (`FORCED`, `OVERRIDE`, servo `UNKNOWN`,
-  servo `IGNORED`, `SUMMER`, `ANTIFREEZE`, `MIDSEASON`), the relay is forced open for 30 minutes
-  every 2 hours — `hour % 2 == 0 and minute < 30`, **no night guard**, so 00:00–00:30 runs too
+  servo `IGNORED`, `SUMMER`, `ANTIFREEZE`, `MIDSEASON`), the relay is forced open for 20 minutes
+  every 2 hours — `hour % 2 == 0 and minute < 20`, **no night guard**, so 00:00–00:20 runs too
   (`odin/apps/relays/services.py:237`). Pump `(ON, CYCLE)`, servo `(OFF, CYCLE)`. Outside the
-  window the schedule applies as usual (`BASIC`, or `FALLBACK` with no matching period). Midseason
-  keeps its own, _different_ night guard — do not merge the two rules.
+  window the schedule applies as usual (`BASIC`, including when no period matches; a pump with no
+  matching period defaults to `ON/BASIC`). Valves and unknown types default to `UNKNOWN/UNKNOWN`
+  unless forced or overridden. Midseason keeps its own, _different_ night guard — do not merge the
+  two rules.
+- Servo hysteresis dead-band: when the sensor temperature is within `target_temp ± temp_hysteresis`,
+  the persisted `Relay.state` is held (`ON` stays `ON`, `OFF`/`None`/`UNKNOWN` becomes `OFF`) with
+  `RelayMode.BASIC` instead of flapping to `OFF` — no `FALLBACK` mode exists.
 - `RedisBus.publish_relay_control(relay_id, state, mode, user)` requires `mode` and puts it in the
-  envelope. Both call sites publish the **freshly computed** pair, not the stored column: the API
+  envelope. All call sites publish the **freshly computed** pair, not the stored column: the API
   view recomputes it in `perform_update` and passes the acting user
   (`odin/api/v1/relays/views.py:82`); `RelayAdmin.save_model` publishes
-  `obj.get_target_state()` (`odin/apps/relays/admin.py:210`). Passing `obj.mode` there would send a
-  stale mode next to a fresh state.
+  `obj.get_target_state()` (`odin/apps/relays/admin.py:210`); `update_relay_states()` publishes the
+  reconciled pair. Passing `obj.mode` there would send a stale mode next to a fresh state.
 - The `consumer` command applies both `state` and `mode` from a `RELAY_STATE_UPDATE` envelope
   (`odin/apps/core/management/commands/consumer.py:134-148`); coruscant echoes the mode it read from
   `GET /api/v1/relays/<relay_id>/`. A missing, `null` or unknown mode leaves the stored column
@@ -364,9 +379,11 @@ hour % 2 == 0 and minute < 30`); servos stay open (`OFF, MIDSEASON`) for the who
   applies `mode` from `relays:state:<relay_id>` on the same terms.
 - Relay breakdown (MNT-349): `GET /api/v1/relays/breakdown/` returns forward-filled 5-minute
   state/mode buckets from `RelayLog` for active relays (optional `relay_id`, `start`/`end`; default
-  24 h, max 7 days) via `get_relay_breakdown()` (`odin/apps/relays/services.py:137`,
-  `odin/api/v1/relays/views.py:89`); the SPA route `/relays` renders the grid
-  (`frontend/src/pages/RelayBreakdownPage.tsx`).
+  24 h, max 7 days) via `get_relay_breakdown()` (`odin/apps/relays/services.py:136`,
+  `odin/api/v1/relays/views.py:89`); the SPA route `/relays`
+  (`frontend/src/pages/RelayBreakdownPage.tsx`, `RelayBreakdownGrid.tsx`) fetches an hour-aligned
+  24-hour window, defaults its type filter to `SERVO`, and orders/groups relays using the linked
+  visible active dashboard sensors.
 
 ### Sensor data
 
@@ -546,12 +563,13 @@ class TestSensorsAPI:
 ## Wiki (OKF v0.2)
 
 - `wiki/pages/` is one OKF v0.2 bundle. Every `.md` under `wiki/` carries YAML frontmatter with a
-  non-empty `type`; concept pages also set `title`, `generated`, `description`, `type`, `status`,
-  `session_id`, `services`, `branch`, `tickets`, `tags`, `related`.
-- `generated` is `{ by: demetra, at: <ISO 8601 UTC> }` and replaces the old `date` field; it marks
-  the page's last meaningful change. `description` is one sentence regenerated from the page body.
-- `status` is one of OKF's `draft`, `stable`, `deprecated` (legacy `resolved`/`reference` map to
-  `stable`, `open`/`in-progress` map to `draft`).
+  non-empty `type`; concept pages also set `title`, `date`, `generated`, `description`, `type`,
+  `status`, `resolution`, `session_id`, `services`, `branch`, `tickets`, `tags`, `related`.
+- `date` mirrors the filename `YYYY-MM-DD` prefix. `generated` is
+  `{ by: <producer>/<model> | process:<id> | human:<id>, at: <ISO 8601 UTC> }` and marks the page's
+  last meaningful change. `description` is one sentence regenerated from the page body.
+- `status` is one of OKF's `draft`, `stable`, `deprecated`; `resolution` is one of `resolved`,
+  `open`, `in-progress`, `reference`.
 - Cross-links are standard markdown with the target page title and a bundle-relative path:
   `[Title](/pages/<slug>.md)`. Do not use `[[wikilinks]]`; mirror linked filenames in `related`.
   `/pages/...` is relative to the `wiki/pages/` bundle root, so GitHub's repository view does not
@@ -654,9 +672,10 @@ Frontend checks are not part of pre-commit; they run via `make frontend-check`
 - Boiler/eBUS services: `ebusd` (must run with `--enabledefine --scanconfig=08`) and
   `boiler-refresh.timer` (must be **enabled**; re-sends the last boiler override every 60 s)
 - Use systemd for service management
-- `make deploy` pulls, syncs deps, builds the SPA (`make frontend`), migrates, and restarts
-  services (restart reloads nginx). It does **not** run `collectstatic` — run `make static`
-  separately when staticfiles change; the SPA itself is served from `frontend/dist/`
+- `make deploy` pulls, syncs deps, builds the SPA and collects static files (`make static`),
+  migrates, and restarts services (restart reloads nginx). The SPA shell is served from
+  `frontend/dist/`, while nginx serves `/static/` from the collected `static/` tree — skipping
+  `collectstatic` after a frontend build makes the new hashed bundle 404
 - The MCP server runs on the ODIN host as the `mcp.service` systemd unit (`configs/mcp.service`), bound to
   `127.0.0.1:7750`; nginx terminates TLS on the existing 443 vhost and proxies `/mcp` to it, so the
   bearer token never crosses the LAN in cleartext. `make restart` installs the unit with

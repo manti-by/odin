@@ -9,7 +9,7 @@ from odin.apps.boiler.services.status import BoilerStatusService
 from odin.tests.factories import AuthFactory
 
 
-# Odd hour, minute 30: a time that never falls inside the 30-minute relay schedule cycle window
+# Even hour, minute 30: a time outside the 20-minute relay schedule cycle window
 OUTSIDE_CYCLE_WINDOW = datetime(2025, 1, 6, 10, 30, 0, tzinfo=UTC)
 
 
@@ -17,7 +17,7 @@ OUTSIDE_CYCLE_WINDOW = datetime(2025, 1, 6, 10, 30, 0, tzinfo=UTC)
 def pin_clock_outside_cycle_window(monkeypatch):
     """Keep the relay schedule branch out of the cycle window unless a test says otherwise.
 
-    The relay cycle fires on every even hour for its first 30 minutes, so any test that reaches
+    The relay cycle fires on every even hour for its first 20 minutes, so any test that reaches
     the schedule branch without pinning the clock would otherwise depend on when the suite runs.
     Tests that assert the cycle itself patch `timezone.localtime` themselves.
     """

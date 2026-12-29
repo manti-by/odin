@@ -57,7 +57,7 @@ class TestRelaysPeriodicSchedule:
         with patch("odin.apps.relays.services.timezone.localtime", return_value=local_time):
             state, mode = self.relay.get_target_state()
             assert state == RelayState.ON
-            assert mode == RelayMode.FALLBACK
+            assert mode == RelayMode.BASIC
 
     def test_relays__periodic_schedule_returns_on_when_no_matching_period(self):
         """Test that periodic schedule defaults to ON when current time doesn't match any period."""
@@ -72,7 +72,7 @@ class TestRelaysPeriodicSchedule:
         with patch("odin.apps.relays.services.timezone.localtime", return_value=local_time):
             state, mode = self.relay.get_target_state()
             assert state == RelayState.ON
-            assert mode == RelayMode.FALLBACK
+            assert mode == RelayMode.BASIC
 
     def test_relays__periodic_schedule_end_time_belongs_to_next_period(self):
         """Test that a period's end time is exclusive, so adjacent periods do not overlap."""
@@ -142,7 +142,7 @@ class TestRelaysPeriodicSchedule:
         with patch("odin.apps.relays.services.timezone.localtime", return_value=local_time):
             state, mode = self.relay.get_target_state()
             assert state == RelayState.ON
-            assert mode == RelayMode.FALLBACK
+            assert mode == RelayMode.BASIC
 
     def test_relays__periodic_schedule_applies_to_all_days(self):
         """Test that periodic schedule applies to all days of the week."""
@@ -285,15 +285,26 @@ class TestRelaysServoTargetState:
         assert state == RelayState.ON
         assert mode == RelayMode.BASIC
 
-    def test_relays__servo_target_state_returns_off_when_temp_in_range(self):
-        """Test that servo turns OFF when temp is within hysteresis range."""
+    @pytest.mark.parametrize(
+        ("stored_state", "expected_state"),
+        (
+            (None, RelayState.OFF),
+            (RelayState.UNKNOWN, RelayState.OFF),
+            (RelayState.ON, RelayState.ON),
+            (RelayState.OFF, RelayState.OFF),
+        ),
+    )
+    def test_relays__servo_target_state_holds_current_state_when_temp_in_range(self, stored_state, expected_state):
+        """Test that servo keeps its current state and reports BASIC inside the hysteresis range."""
+        self.relay.state = stored_state
+        self.relay.save(update_fields=["state"])
         self.sensor.context = {"target_temp": "25.0", "hysteresis": "1.0"}
         self.sensor.save()
         SensorLogFactory(sensor=self.sensor, temp=Decimal("25.0"), created_at=timezone.now())
 
         state, mode = self.relay.get_target_state()
-        assert state == RelayState.OFF
-        assert mode == RelayMode.FALLBACK
+        assert state == expected_state
+        assert mode == RelayMode.BASIC
 
     def test_relays__servo_target_state_returns_off_when_no_temp(self):
         """Test that target_state opens the circuit when sensor has no temperature reading."""
@@ -349,14 +360,14 @@ class TestRelaysTargetStateDispatch:
         relay: Relay = RelayFactory(type=RelayType.VALVE)  # noqa
         state, mode = relay.get_target_state()
         assert state == RelayState.UNKNOWN
-        assert mode == RelayMode.FALLBACK
+        assert mode == RelayMode.UNKNOWN
 
     def test_relays__target_state_returns_unknown_for_unknown_type(self):
         """Test that an unrecognised relay type degrades to the valve answer instead of raising."""
         relay: Relay = RelayFactory(type="MOTOR")  # noqa
         state, mode = relay.get_target_state()
         assert state == RelayState.UNKNOWN
-        assert mode == RelayMode.FALLBACK
+        assert mode == RelayMode.UNKNOWN
 
 
 @pytest.mark.django_db
@@ -379,8 +390,8 @@ class TestRelaysWeatherModes:
         assert state == RelayState.ON
         assert mode == RelayMode.ANTIFREEZE
 
-    def test_relays__pump_runs_first_half_hour_of_every_second_hour_in_midseason(self):
-        """Test that a PUMP runs for the first 30 minutes of every 2-hour window in midseason."""
+    def test_relays__pump_runs_first_20_minutes_of_every_second_hour_in_midseason(self):
+        """Test that a PUMP runs for the first 20 minutes of every 2-hour window in midseason."""
         relay: Relay = RelayFactory(type=RelayType.PUMP)  # noqa
         WeatherFactory(period=timezone.now(), data={"temp": {"avg": "12.0"}})
 
@@ -391,7 +402,7 @@ class TestRelaysWeatherModes:
             assert mode == RelayMode.MIDSEASON
 
     def test_relays__pump_is_off_outside_every_second_hour_in_midseason(self):
-        """Test that a PUMP is off during the idle hour and the second half of every 2-hour window."""
+        """Test that a PUMP is off during the idle hour and after the first 20 minutes of an even hour."""
         relay: Relay = RelayFactory(type=RelayType.PUMP)  # noqa
         WeatherFactory(period=timezone.now(), data={"temp": {"avg": "12.0"}})
 
@@ -431,7 +442,7 @@ class TestRelaysWeatherModes:
         assert state == RelayState.OFF
         assert mode == RelayMode.ANTIFREEZE
 
-    def test_relays__servo_stays_open_in_first_half_hour_of_every_second_hour_in_midseason(self):
+    def test_relays__servo_stays_open_in_first_20_minutes_of_every_second_hour_in_midseason(self):
         """Test that a SERVO stays open (OFF) in midseason."""
         relay: Relay = RelayFactory(type=RelayType.SERVO)  # noqa
         sensor: Sensor = SensorFactory(relay=relay)  # noqa
@@ -447,7 +458,7 @@ class TestRelaysWeatherModes:
             assert mode == RelayMode.MIDSEASON
 
     def test_relays__servo_stays_open_outside_every_second_hour_in_midseason(self):
-        """Test that a SERVO stays open (OFF) during the idle hour and the second half of every 2-hour window."""
+        """Test that a SERVO stays open (OFF) during the idle hour and after the first 20 minutes of an even hour."""
         relay: Relay = RelayFactory(type=RelayType.SERVO)  # noqa
         sensor: Sensor = SensorFactory(relay=relay)  # noqa
         sensor.context = {"target_temp": "25.0", "hysteresis": "1.0"}
@@ -476,7 +487,7 @@ class TestRelaysWeatherModes:
         ),
     )
     def test_relays__pump_midseason_cadence_by_hour(self, hour, expected_state):
-        """Verify a PUMP runs only in the first 30 minutes of even daytime hours (hour >= 6) in midseason."""
+        """Verify a PUMP runs only in the first 20 minutes of even daytime hours (hour >= 6) in midseason."""
         relay: Relay = RelayFactory(type=RelayType.PUMP)  # noqa
         WeatherFactory(period=timezone.now(), data={"temp": {"avg": "12.0"}})
 
@@ -515,9 +526,9 @@ class TestRelaysWeatherModes:
             assert state == expected_state
             assert mode == RelayMode.MIDSEASON
 
-    @pytest.mark.parametrize("minute", (0, 10, 29))
-    def test_relays__pump_midseason_active_window_spans_first_half_hour(self, minute):
-        """Verify the pump midseason window runs for the first 30 minutes of the active hour."""
+    @pytest.mark.parametrize("minute", (0, 10, 19))
+    def test_relays__pump_midseason_active_window_spans_first_20_minutes(self, minute):
+        """Verify the pump midseason window runs for the first 20 minutes of the active hour."""
         relay: Relay = RelayFactory(type=RelayType.PUMP)  # noqa
         WeatherFactory(period=timezone.now(), data={"temp": {"avg": "12.0"}})
 
@@ -528,8 +539,8 @@ class TestRelaysWeatherModes:
             assert mode == RelayMode.MIDSEASON
 
     @pytest.mark.parametrize("minute", (30, 45, 59))
-    def test_relays__pump_midseason_is_off_in_second_half_hour(self, minute):
-        """Verify the pump midseason window stops after the first 30 minutes of the active hour."""
+    def test_relays__pump_midseason_is_off_after_first_20_minutes(self, minute):
+        """Verify the pump midseason window stops after the first 20 minutes of the active hour."""
         relay: Relay = RelayFactory(type=RelayType.PUMP)  # noqa
         WeatherFactory(period=timezone.now(), data={"temp": {"avg": "12.0"}})
 
@@ -541,7 +552,7 @@ class TestRelaysWeatherModes:
 
     @pytest.mark.parametrize("minute", (0, 30, 59))
     def test_relays__servo_midseason_active_window_spans_full_hour(self, minute):
-        """Verify the servo stays open for the whole active hour, not only its first 30 minutes."""
+        """Verify the servo stays open for the whole active hour, not only its first 20 minutes."""
         relay: Relay = RelayFactory(type=RelayType.SERVO)  # noqa
         sensor: Sensor = SensorFactory(relay=relay)  # noqa
         sensor.context = {"target_temp": "25.0", "hysteresis": "1.0"}
@@ -765,12 +776,12 @@ class TestRelaysAntifreezeFailSafe:
         assert mode == RelayMode.UNKNOWN
 
     def test_relays__valve_is_unaffected_by_missing_weather(self):
-        """Valves are driven locally, so a weather outage leaves them on the fallback."""
+        """Valves are driven locally, so a weather outage leaves their state unknown."""
         relay: Relay = RelayFactory(type=RelayType.VALVE)  # noqa
 
         state, mode = relay.get_target_state()
         assert state == RelayState.UNKNOWN
-        assert mode == RelayMode.FALLBACK
+        assert mode == RelayMode.UNKNOWN
 
 
 @pytest.mark.django_db
@@ -875,7 +886,7 @@ class TestRelaysManualControl:
 
 @pytest.mark.django_db
 class TestRelaysScheduleCycle:
-    """MNT-250: the schedule branch forces the relay open for 30 minutes every 2 hours."""
+    """MNT-250: the schedule branch forces the relay open for 20 minutes every 2 hours."""
 
     @staticmethod
     def _at(hour: int, minute: int) -> datetime:
@@ -913,7 +924,7 @@ class TestRelaysScheduleCycle:
             assert mode == RelayMode.CYCLE
 
     def test_relays__pump_cycle_applies_without_a_schedule(self):
-        """The pump reports CYCLE instead of FALLBACK when no period matches."""
+        """The pump reports CYCLE when no period matches."""
         relay = self._pump([{"start_time": "08:00", "end_time": "18:00", "target_state": "ON"}])
 
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(20, 5)):
@@ -930,14 +941,14 @@ class TestRelaysScheduleCycle:
             assert state == RelayState.OFF
             assert mode == RelayMode.BASIC
 
-    def test_relays__pump_outside_the_window_falls_back_without_a_period(self):
-        """Outside the window an unmatched period still yields the FALLBACK default."""
+    def test_relays__pump_outside_the_window_uses_basic_without_a_period(self):
+        """Outside the window an unmatched period still yields the default ON plus BASIC."""
         relay = self._pump([{"start_time": "08:00", "end_time": "18:00", "target_state": "ON"}])
 
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(20, 45)):
             state, mode = relay.get_target_state()
             assert state == RelayState.ON
-            assert mode == RelayMode.FALLBACK
+            assert mode == RelayMode.BASIC
 
     def test_relays__servo_cycle_opens_the_circuit_below_target_temp(self):
         """The servo opens inside the window instead of regulating towards the target temp."""
@@ -949,7 +960,7 @@ class TestRelaysScheduleCycle:
             assert mode == RelayMode.CYCLE
 
     def test_relays__servo_cycle_applies_without_a_schedule(self):
-        """The servo reports CYCLE instead of FALLBACK when no period matches."""
+        """The servo reports CYCLE when no period matches."""
         relay = self._servo([{"start_time": "08:00", "end_time": "18:00", "target_temp": 25.0}])
 
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(20, 5)):
@@ -987,8 +998,8 @@ class TestRelaysScheduleCycle:
             assert state == RelayState.OFF
             assert mode == RelayMode.BASIC
 
-    @pytest.mark.parametrize("minute", (0, 10, 29))
-    def test_relays__cycle_window_spans_the_first_half_hour(self, minute):
+    @pytest.mark.parametrize("minute", (0, 10, 19))
+    def test_relays__cycle_window_spans_the_first_20_minutes(self, minute):
         relay = self._pump([{"start_time": "00:00", "end_time": "23:59", "target_state": "OFF"}])
 
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(8, minute)):
@@ -997,7 +1008,7 @@ class TestRelaysScheduleCycle:
             assert mode == RelayMode.CYCLE
 
     @pytest.mark.parametrize("minute", (30, 45, 59))
-    def test_relays__cycle_window_ends_after_the_first_half_hour(self, minute):
+    def test_relays__cycle_window_ends_after_the_first_20_minutes(self, minute):
         relay = self._pump([{"start_time": "00:00", "end_time": "23:59", "target_state": "OFF"}])
 
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(8, minute)):
@@ -1125,7 +1136,7 @@ class TestRelaysOverrideSchedule:
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(9, 0)):
             state, mode = relay.get_target_state()
             assert state == RelayState.ON
-            assert mode == RelayMode.FALLBACK
+            assert mode == RelayMode.BASIC
 
     def test_relays__override_handles_overnight_periods(self):
         relay = self._pump([{"start_time": "22:00", "end_time": "06:00", "target_state": "ON"}])
@@ -1272,7 +1283,7 @@ class TestRelaysOverrideSchedule:
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(10, 30)):
             state, mode = relay.get_target_state()
             assert state == RelayState.ON
-            assert mode == RelayMode.FALLBACK
+            assert mode == RelayMode.BASIC
 
     @pytest.mark.parametrize("context", ([], "08:00-18:00"))
     def test_relays__context_that_is_not_an_object_does_not_break_the_read(self, context):
@@ -1284,7 +1295,7 @@ class TestRelaysOverrideSchedule:
         with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(10, 30)):
             state, mode = relay.get_target_state()
             assert state == RelayState.ON
-            assert mode == RelayMode.FALLBACK
+            assert mode == RelayMode.BASIC
 
     def test_relays__override_skips_an_invalid_state_before_the_next_period(self):
         """An overlapping period without a usable target_state is skipped, the next one applies."""

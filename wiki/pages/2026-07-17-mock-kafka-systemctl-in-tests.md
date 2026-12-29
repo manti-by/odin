@@ -1,9 +1,11 @@
 ---
 title: Mock Kafka and systemctl in dashboard tests for CI
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-07-17'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: The page documents mocking Kafka and systemctl in dashboard tests to remove CI dependencies, which made all 9 dashboard tests pass and reduced full-suite failures from 7 to 0, though Kafka mocking is now obsolete after Kafka’s removal while systemctl mocking remains relevant.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_090b6cef1ffeZJhabRdjqA2WRX
 services: [main]
 branch: master

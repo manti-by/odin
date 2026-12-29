@@ -10,15 +10,14 @@ from typing import TYPE_CHECKING, Any
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from odin.apps.relays.models import RelayLog, RelayMode, RelayState, RelayType
+from odin.apps.core.redis_bus import RedisBus
+from odin.apps.relays.models import Relay, RelayLog, RelayMode, RelayState, RelayType
 from odin.apps.sensors.services import round_to_5_minutes
 from odin.apps.weather.services import apparent_temp, get_latest_weather
 
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User
-
-    from odin.apps.relays.models import Relay
 
 
 MAX_SCHEDULE_PERIODS = 5
@@ -237,10 +236,10 @@ class RelayTargetStateService:
     def is_cycle_window(self) -> bool:
         """Whether the relay must be forced into its open circuit position for the current cycle slot.
 
-        A half-open [H:00, H:30) on even local hours, anchored at local midnight. Unlike midseason
+        A half-open [H:00, H:20) on even local hours, anchored at local midnight. Unlike midseason
         there is no night guard: the cycle runs around the clock.
         """
-        return self.now.hour % 2 == 0 and self.now.minute < 30
+        return self.now.hour % 2 == 0 and self.now.minute < 20
 
     def get_current_period(self, schedule: dict) -> dict | None:
         """Return the period covering the current local time, or None.
@@ -358,13 +357,13 @@ class RelayTargetStateService:
         if weather_mode == WeatherMode.SUMMER:
             return RelayState.OFF, RelayMode.SUMMER
 
-        # Midseason mode, should work for 30 minutes every 2nd hour, but not at night
+        # Midseason mode, should work for 20 minutes every 2nd hour, but not at night
         if weather_mode == WeatherMode.MIDSEASON:
             if self.now.hour >= 6 and self.is_cycle_window():
                 return RelayState.ON, RelayMode.MIDSEASON
             return RelayState.OFF, RelayMode.MIDSEASON
 
-        # Schedule branch, forced open circuit for 30 minutes every 2 hours
+        # Schedule branch, forced open circuit for 20 minutes every 2 hours
         if self.is_cycle_window():
             return RelayState.ON, RelayMode.CYCLE
 
@@ -373,7 +372,7 @@ class RelayTargetStateService:
             if "target_state" in period:
                 return period["target_state"], RelayMode.BASIC
 
-        return RelayState.ON, RelayMode.FALLBACK
+        return RelayState.ON, RelayMode.BASIC
 
     def get_servo_target_state(self, weather_mode: WeatherMode) -> tuple[RelayState, RelayMode]:
         # Open circuit if the linked sensor is missing, stale or has no reading
@@ -401,7 +400,7 @@ class RelayTargetStateService:
         if weather_mode == WeatherMode.MIDSEASON:
             return RelayState.OFF, RelayMode.MIDSEASON
 
-        # Schedule branch, forced open circuit for 30 minutes every 2 hours
+        # Schedule branch, forced open circuit for 20 minutes every 2 hours
         if self.is_cycle_window():
             return RelayState.OFF, RelayMode.CYCLE
 
@@ -421,14 +420,15 @@ class RelayTargetStateService:
         if sensor.temp > target_temp + sensor.temp_hysteresis:
             return RelayState.ON, RelayMode.BASIC
 
-        return RelayState.OFF, RelayMode.FALLBACK
+        held_state = RelayState.ON if self.relay.state == RelayState.ON else RelayState.OFF
+        return held_state, RelayMode.BASIC
 
     def get_valve_target_state(self) -> tuple[RelayState, RelayMode]:
         """Valves are driven locally: weather is irrelevant, only explicit input applies."""
         if manual := self.get_manual_target_state():
             return manual
 
-        return RelayState.UNKNOWN, RelayMode.FALLBACK
+        return RelayState.UNKNOWN, RelayMode.UNKNOWN
 
     def get_target_state(self) -> tuple[RelayState, RelayMode]:
         # Valves never read weather, so an unusable weather row must not break their rules
@@ -443,3 +443,41 @@ class RelayTargetStateService:
                 return self.get_servo_target_state(weather_mode=weather_mode)
             case _:
                 return self.get_valve_target_state()
+
+
+def update_relay_states(relays: Iterable[Relay] | None = None) -> list[RelayLog]:
+    """Recompute and persist each relay's target state and mode, logging every transition.
+
+    The target state depends on the clock, weather and schedules, so without reconciliation the
+    stored state/mode and the breakdown only move when an external update arrives. Coruscant only
+    reports physical state changes, which leaves `CYCLE` persisted past the end of its 20-minute
+    window whenever the relay stays in the same state (or an echo is lost).
+
+    Args:
+        relays: relays to reconcile; defaults to every active relay ordered pumps first.
+
+    Returns:
+        The `RelayLog` rows created for transitions.
+    """
+    if relays is None:
+        relays = Relay.objects.active().order_by("type", "relay_id")
+
+    logs: list[RelayLog] = []
+    for relay in relays:
+        state, mode = RelayTargetStateService(relay).get_target_state()
+        if relay.state == state and relay.mode == mode:
+            continue
+
+        before = RelayLogService.snapshot(relay)
+        previous_state = relay.state
+        relay.state = state
+        relay.mode = mode
+        relay.save(update_fields=["state", "mode", "updated_at"])
+
+        if log := RelayLogService(relay).log_change(before):
+            logs.append(log)
+
+        if previous_state != state and state in RelayState.active_values():
+            RedisBus.publish_relay_control(relay_id=relay.relay_id, state=state, mode=mode)
+
+    return logs

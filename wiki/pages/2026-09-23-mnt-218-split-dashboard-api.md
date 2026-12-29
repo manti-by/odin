@@ -1,9 +1,11 @@
 ---
 title: 'MNT-218: Split dashboard API'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-09-23'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: MNT-218 split the monolithic core dashboard API into smaller Django-model-grouped endpoints and updated the React frontend to use dedicated per-tile API clients and polling hooks, resolving the issue with a more modular architecture and no follow-ups.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f324459a3fferXCgTDgZMsnUOO
 services: [CurrencyTile, Ds18b20SensorsTile, Esp8266SensorsTile, SystemErrorsTile, TargetTempModal, WeatherTile, useErrorLogs, useExchangeRates, usePollingData, useSensorsDashboard, useSystemdStatus, useTraffic, useVoltage, useWeather, core, currency, dashboard, electricity, logs, provider, sensors-dashboard, weather, DashboardPage, serializers, urls, views, __init__, services, test_currency, test_logs, test_sensors_dashboard, test_systemd, test_traffic, test_voltage, test_weather_current, test_context, test_dashboard, test_index, pyproject, uv, .sessions, INDEX, 2026-09-23-mnt-218-split-dashboard-api]
 branch: mnt-218-split-dashboard-api

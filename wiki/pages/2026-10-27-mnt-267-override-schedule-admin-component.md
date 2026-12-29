@@ -1,9 +1,11 @@
 ---
 title: 'MNT-267: Override schedule admin component'
-generated: {by: demetra, at: '2026-10-27T00:00:00Z'}
+date: '2026-10-27'
+generated: {by: 'process:demetra', at: '2026-10-27T00:00:00Z'}
 description: MNT-267 added an editable override schedule component to the relay Django admin edit page via a new template, extended JavaScript, admin save logic, tests, and wiki documentation, with all tests passing despite minor pytest warnings.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_e825f8a3affezWSHduV4eTXQ2M
 services: [admin, schedule, _override_period_row, override_schedule, test_relay_admin, pyproject, .sessions, INDEX, 2026-10-27-mnt-267-override-schedule-admin-component]
 branch: mnt-267-override-schedule-admin-component

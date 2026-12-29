@@ -1,9 +1,11 @@
 ---
 title: 'MNT-226: Relay state log'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-09-28'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: MNT-226 implemented a RelayLog model and RelayLogService to record relay state, mode, force-state, and context changes across the API, admin, and Redis consumer, completing the feature with a migration, passing tests, and documentation while later reviews noted potential drift between logged stored modes and live-computed API modes.
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f16739d48ffen6HyahSVMY3X25
 services: [views, admin, 0010_relaylog, models, services, test_sensors_dashboard, test_consumer, test_relays, test_relay_log, pyproject, uv, INDEX, 2026-09-28-mnt-226-relay-state-log]
 branch: mnt-226-relay-state-log

@@ -1,9 +1,11 @@
 ---
 title: MNT-250 spec review — schedule cycle rule
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: This page reviews and resolves the contradictory MNT-250 specification and documents implementing a schedule-branch cycle mode that turns pumps on and opens servos for 30 minutes every two hours without altering midseason behavior, complete with a migration, updated tests, and documentation verified by 666 passing tests while remaining uncommitted on its feature branch pending a commit and pull request.
+date: '2026-10-15'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "This page reviews and resolves the contradictory MNT-250 specification and documents implementing a schedule-branch cycle mode that turns pumps on and opens servos for 30 minutes every two hours, later shortened to a 20-minute window and updated for FALLBACK removal, complete with a migration, updated tests, and documentation verified by 666 passing tests."
 type: investigation
 status: stable
+resolution: resolved
 session_id: ses_ebf751bfcffeiEqITts04JPY14
 services: [relays-services, test_relays, AGENTS]
 branch: master
@@ -32,6 +34,15 @@ ticket became an **additive rule in the schedule branch only** — a 30-minute-e
 > and the override schedule outranks the cycle rule. The "not committed as of this update" status
 > and the commit/PR follow-up are likewise discharged — the change is in the tree. See the
 > MNT-255 and antifreeze-review pages for the current rule order.
+>
+> **Note 2026-12-16 (Consistency Agent):** two later changes supersede details below:
+> `RelayMode.FALLBACK` was removed (pump schedule default is `(ON, BASIC)`, servo dead-band holds
+> its persisted state with `BASIC`, valves/unknown types are `(UNKNOWN, UNKNOWN)`), and
+> `is_cycle_window()` was shortened to `hour % 2 == 0 and minute < 20` — a half-open
+> `[H:00, H:20)` window, e.g. 00:00–00:20, so both schedule `CYCLE` and midseason end at `:20`, not
+> `:30`. Tests now pin minute 19 inside and 30 outside. The 30-minute windows and `FALLBACK`
+> references throughout this page are kept as the historical record; see the 2026-12-15 relays
+> live-iteration page (`2026-12-15-relays-page-live-iteration.md`) for the current behaviour.
 
 ## Net effect
 

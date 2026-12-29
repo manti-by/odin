@@ -1,7 +1,7 @@
 ---
 title: Wiki page template
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: This is an uncompleted stable wiki template that defines metadata and section conventions for debug, investigation, code-review, and implementation records, with no session findings or outcome.
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "This is an uncompleted stable wiki template that defines metadata including date, resolution, and generated plus section conventions for debug, investigation, code-review, and implementation records, with no session findings or outcome."
 type: Template
 status: stable
 tags: [wiki, template]
@@ -15,10 +15,12 @@ and a concept page keeps one of the `debug` / `investigation` / `code-review` / 
 ```yaml
 ---
 title:              # Human-readable page title (should match the H1 below)
-generated: { by: demetra, at: YYYY-MM-DDT00:00:00Z }  # Last meaningful change
+date: YYYY-MM-DD    # Matches the filename date prefix
+generated: { by: process:demetra, at: YYYY-MM-DDT00:00:00Z }  # Last meaningful change
 description:        # One-sentence summary regenerated from the page contents
 type:               # debug | investigation | code-review | implementation
 status:             # draft | stable | deprecated
+resolution:         # resolved | open | in-progress | reference
 session_id:         # agent session id (OpenCode / Claude Code)
 services: []        # e.g. [main, auth, cache, etc]
 branch:             # feature/epic branch this relates to, or - if none

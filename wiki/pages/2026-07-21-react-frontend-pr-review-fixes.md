@@ -1,9 +1,11 @@
 ---
 title: React frontend PR review — apply CodeRabbit + coding-guideline fixes
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
+date: '2026-07-21'
+generated: {by: 'process:demetra', at: '2026-12-11T00:00:00Z'}
 description: 'This page documents the review fixes applied to React frontend PR #14, including backend refactors, frontend bug fixes, test improvements, and CI integration, resulting in 236 passing backend tests and clean lint, type-check, and build results.'
 type: implementation
 status: stable
+resolution: resolved
 session_id: 4127fb9e-9041-4ccd-b1a0-78d1c24a32c9
 services: [core, sensors, weather, frontend]
 branch: epic/react_frontend

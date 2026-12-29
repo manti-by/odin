@@ -37,6 +37,22 @@ def schedule_fetch_traffic():
     call_command("fetch_traffic")
 
 
+@scheduler.scheduled_job("interval", minutes=1, id="update_relays", max_instances=1)
+def schedule_update_relays():
+    """Recompute relay state/mode every minute so cycle-window edges reach the audit log.
+
+    Clock-based rules (20-minute cycle windows, schedules) flip the target without a physical
+    relay change; Coruscant only reports physical changes, so without this tick `CYCLE` would
+    stay persisted past its window in `RelayLog` and the `/relays` breakdown.
+    """
+    from odin.apps.relays.services import update_relay_states
+
+    try:
+        update_relay_states()
+    except Exception:
+        logger.exception("Relay state update failed")
+
+
 @scheduler.scheduled_job("interval", hours=1, id="log_boiler_status", max_instances=1)
 def schedule_log_boiler_status():
     """Store an hourly snapshot of the boiler's mode and setpoints.

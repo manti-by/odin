@@ -79,7 +79,7 @@ class TestConsumeSensorsCommand:
         assert Relay.objects.get(relay_id="PUMP-1").logs.first().updated_by == user
 
     def test_process_message__applies_mode(self):
-        relay = RelayFactory(relay_id="SERVO-SR", state=RelayState.OFF, mode=RelayMode.FALLBACK)
+        relay = RelayFactory(relay_id="SERVO-SR", state=RelayState.OFF, mode=RelayMode.FORCED)
 
         self.command.process_message(self._relay_message(relay_id="SERVO-SR", mode=RelayMode.BASIC.value))
 
@@ -87,7 +87,7 @@ class TestConsumeSensorsCommand:
         assert relay.mode == RelayMode.BASIC
         log = relay.logs.first()
         assert log is not None
-        assert log.old_mode == RelayMode.FALLBACK
+        assert log.old_mode == RelayMode.FORCED
         assert log.new_mode == RelayMode.BASIC
 
     def test_process_message__ignores_missing_mode(self):

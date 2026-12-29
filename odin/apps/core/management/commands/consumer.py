@@ -150,7 +150,7 @@ class Command(LoggedCommand):
 
         user = User.objects.filter(pk=data.get("user_id") or settings.REDIS_BUS_USER_ID).first()
         if not RelayLogService(relay, user=user).log_change(before):
-            logger.error(f"Relay log does not created for {relay_id!r}")
+            logger.debug(f"No relay changes to log for {relay_id!r}")
 
     def process_envelope(self, message: dict[str, Any]) -> None:
         data = message.get("data")

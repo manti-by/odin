@@ -39,7 +39,6 @@ class RelayState(models.TextChoices):
 
 class RelayMode(models.TextChoices):
     UNKNOWN = "UNKNOWN", _("Unknown")
-    FALLBACK = "FALLBACK", _("Fallback")
     FORCED = "FORCED", _("Forced")
     OVERRIDE = "OVERRIDE", _("Override")
     IGNORED = "IGNORED", _("Ignored")

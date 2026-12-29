@@ -1,9 +1,11 @@
 ---
 title: 'MNT-215: Midseason mode'
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: This page documents the MNT-215 implementation of midseason relay mode, configuring pumps to cycle during daytime hours while keeping servos unconditionally open, removing the ignored relay state, and switching test settings to MD5 password hashing, resulting in all 58 relay tests passing and full suite runtime dropping from 82 seconds to 4 seconds.
+date: '2026-09-19'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "This page documents the MNT-215 implementation of midseason relay mode, configuring pumps to cycle during daytime hours while keeping servos unconditionally open, removing the ignored relay state, and switching test settings to MD5 password hashing, later shortened to a 20-minute cadence and updated for FALLBACK removal."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f47a82a55ffe6EHsQbDq9UIfPs
 services: [Makefile, services, models, frontend, test_relays, pyproject, uv, .sessions, INDEX, 2026-09-19-mnt-215-midseason-mode]
 branch: mnt-215-midseason-mode
@@ -94,6 +96,12 @@ Makefile                                        |   7 +-
 > guard are all as documented above. It added a separate, night-guard-free `CYCLE` rule in the *schedule*
 > branch, which looks similar but is a different decision path. See
 > [MNT-250 spec review — schedule cycle rule](/pages/2026-10-15-mnt-250-schedule-cycle-rule.md).
+>
+> **Note 2026-12-16 (Consistency Agent):** the cadence was shortened again to **20 minutes**:
+> `is_cycle_window()` is now `hour % 2 == 0 and minute < 20` (`[H:00, H:20)`), so midseason runs
+> 6:00–6:20, 8:00–8:20, … The earlier 30-minute predicates in the notes above are historical; the
+> `hour >= 6` night guard and the always-open servo rule are unchanged. `RelayMode.FALLBACK` was
+> also removed on 2026-12-16.
 
 ### Key Technical Decisions
 - Window selection is based on `self.now.hour % 3 == 0`, using the modulus operator against the 24-hour clock. *(superseded — see the note above)*

@@ -1,9 +1,11 @@
 ---
 title: Relay log consumer — review and fixes
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: A review of moving relay-log creation into the Redis consumer identified six issues, five of which were resolved through state validation, corrected user attribution and system-user fallback, dead-code and docstring cleanup, and test updates while preserving the intended asynchronous admin logging behavior, resulting in 391 passing tests with Ruff and ty checks clean.
+date: '2026-09-29'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "A review of moving relay-log creation into the Redis consumer identified six issues, five of which were resolved through state validation, corrected user attribution and system-user fallback, dead-code and docstring cleanup, and test updates while preserving the intended asynchronous admin logging behavior, resulting in 391 passing tests with Ruff and ty checks clean; later notes record the 20-minute cycle window."
 type: implementation
 status: stable
+resolution: resolved
 session_id: ses_f1143dabfffezAT7zzbJ4n8yci
 services: [consumer, redis_bus, relays-admin, relays-models, settings, test_consumer, test_redis_bus, test_relay_admin, test_relay_log, test_relays]
 branch: master
@@ -167,6 +169,9 @@ REDIS_BUS_USER_ID = int(os.getenv("REDIS_BUS_USER_ID", 2))
   > it runs between `:00` and `:29` of an even hour. `test_relays.py` now carries an autouse fixture pinning
   > the clock for exactly this reason. Treat a bare `assert mode == RelayMode.BASIC` in any test module as a
   > latent flake until the clock is pinned.
+>
+> **Note 2026-12-16 (Consistency Agent):** the cycle window is now `minute < 20` (20 minutes,
+> `[H:00, H:20)`), so the flake interval is `:00`–`:19` of an even hour rather than `:00`–`:29`.
 
 - `odin/tests/commands/test_consumer.py` — replaced the two `get_relay_latest_message`
   mock tests with apply-and-audit tests: log created, `updated_by` from `user_id`, system

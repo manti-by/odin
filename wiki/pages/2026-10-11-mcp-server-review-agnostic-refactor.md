@@ -1,9 +1,11 @@
 ---
 title: MCP server review and project-agnostic refactor
-generated: {by: demetra, at: '2026-12-11T00:00:00Z'}
-description: 'This page documents the review and project-agnostic refactor of Odin''s MCP server, fixing critical path, docstring search, caching, validation, security, and log-handling bugs alongside wiki and AGENTS.md updates, resulting in all eight PR #41 review threads being resolved with 621 tests and all quality checks passing.'
+date: '2026-10-11'
+generated: {by: 'opencode/deepseek-v4.1-flash-free', at: '2026-12-16T19:27:37Z'}
+description: "This page documents the review and project-agnostic refactor of Odin's MCP server, fixing critical path, docstring search, caching, validation, security, and log-handling bugs alongside wiki and AGENTS.md updates, resulting in all eight PR #41 review threads being resolved with 621 tests and all quality checks passing; later consistency notes record the 20-minute cycle window and FALLBACK removal."
 type: code-review
 status: stable
+resolution: resolved
 session_id: ses_ed37da56fffeLy1sBdZaanKdjG
 services: [mcp-server, tools]
 branch: master
@@ -269,6 +271,10 @@ nothing deleted.**
 code is `hour >= 6 and hour % 2 == 0 and minute < 30`
 (`odin/apps/relays/services.py:141-147` and `:267` as of 2026-12-11, shifted from `:101` by the
 MNT-250 schedule cycle on 2026-10-16). Annotated with a dated note and cross-linked both ways.
+
+> **Note 2026-12-16 (Consistency Agent):** the cycle predicate is now
+> `hour % 2 == 0 and minute < 20` (20-minute window, `[H:00, H:20)`), and `RelayMode.FALLBACK`
+> has been removed. The 2026-12-11 sentence above is kept as the historical record.
 
 **Kafka page described a removed subsystem.** `2026-07-17-mock-kafka-systemctl-in-tests` presents
 `KafkaService` as a live obstacle; Kafka was removed from the project entirely (no `KafkaService`, no
