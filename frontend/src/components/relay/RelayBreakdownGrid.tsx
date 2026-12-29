@@ -17,6 +17,7 @@ interface BreakdownCell {
 interface BreakdownRow {
   key: string;
   label: string;
+  repeated: boolean;
   offset: number;
   cells: BreakdownCell[];
 }
@@ -61,7 +62,7 @@ function buildRows(relay: RelayBreakdownRelay, timestamps: string[], interval: n
     if (!row) {
       const repeated = (hourOffsets.get(hourKey)?.size ?? 0) > 1;
       const label = repeated ? `${pad(hour)}:00 ${formatOffset(start)}` : `${pad(hour)}:00`;
-      row = { key, label, offset: Math.floor(start.getMinutes() / 5), cells: [] };
+      row = { key, label, repeated, offset: Math.floor(start.getMinutes() / 5), cells: [] };
       rows.set(key, row);
     }
     row.cells.push({
@@ -106,7 +107,7 @@ export function RelayBreakdownGrid({ relay, timestamps, interval }: RelayBreakdo
       {rows.map((row, rowIndex) => (
         <Fragment key={row.key}>
           <span className="relay-breakdown__hour">
-            {rowIndex % 4 === 0 || rowIndex === rows.length - 1 ? row.label : ""}
+            {row.repeated || rowIndex % 4 === 0 || rowIndex === rows.length - 1 ? row.label : ""}
           </span>
           {row.cells.map((cell, cellIndex) => (
             <span

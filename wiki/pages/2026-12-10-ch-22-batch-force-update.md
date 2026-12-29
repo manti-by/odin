@@ -1,7 +1,7 @@
 ---
 title: 'CH-22: Batch force update'
 date: '2026-12-10'
-generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
+generated: {by: 'process:demetra', at: '2026-12-29T00:00:00Z'}
 description: Added batch force-state actions (force_on, force_off, clear_force_state) to Django relay admin with transactional updates, audit logging, and Redis publishing while maintaining consistency with single-relay behavior.
 type: implementation
 status: stable

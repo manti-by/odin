@@ -1,3 +1,4 @@
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from django.utils import timezone
@@ -23,6 +24,15 @@ class SensorSerializer(BaseSerializer):
 
 class SensorUpdateContextSerializer(BaseSerializer):
     target_temp = serializers.CharField()
+
+    def validate_target_temp(self, value: str) -> str:
+        try:
+            parsed = Decimal(value)
+        except InvalidOperation as exc:
+            raise serializers.ValidationError("Enter a valid number.") from exc
+        if not parsed.is_finite():
+            raise serializers.ValidationError("Enter a valid number.")
+        return value
 
 
 class SensorUpdateSerializer(BaseSerializer):

@@ -153,13 +153,24 @@ class Relay(models.Model):
             return
 
         data = message.get("data", {})
+        update_fields = []
+        state_changed = False
         if (state := data.get("state")) in RelayState.values:
+            state_changed = state != self.state
             self.state = state
             update_fields = ["state"]
 
         if (mode := data.get("mode")) in RelayMode.values:
-            self.mode = mode
-            update_fields.append("mode")
+            accept_mode = state_changed or self.mode is None
+            if not accept_mode:
+                try:
+                    _, target_mode = self.get_target_state()
+                except ArithmeticError, AttributeError, TypeError, ValueError:
+                    target_mode = None
+                accept_mode = mode == str(target_mode)
+            if accept_mode:
+                self.mode = mode
+                update_fields.append("mode")
 
         if update_fields:
             self.save(update_fields=[*update_fields, "updated_at"])

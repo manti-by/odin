@@ -1,4 +1,5 @@
 import copy
+import logging
 import re
 from collections import defaultdict
 from collections.abc import Iterable
@@ -8,6 +9,7 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, Any
 
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils import timezone
 
 from odin.apps.core.redis_bus import RedisBus
@@ -27,6 +29,9 @@ BREAKDOWN_DEFAULT_WINDOW = timedelta(hours=24)
 
 TIME_PATTERN = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 TIME_ERROR = "Time must be in HH:MM format"
+
+logger = logging.getLogger(__name__)
+_pending_relay_controls: set[str] = set()
 
 
 def _time_to_minutes(value: str) -> int:
@@ -445,6 +450,15 @@ class RelayTargetStateService:
                 return self.get_valve_target_state()
 
 
+def _publish_relay_control(relay: Relay, state: RelayState, mode: RelayMode | None) -> None:
+    """Publish a relay control message, keeping it pending for retry when Redis rejects it."""
+    _pending_relay_controls.add(relay.relay_id)
+    if RedisBus.publish_relay_control(relay_id=relay.relay_id, state=state, mode=mode):
+        _pending_relay_controls.discard(relay.relay_id)
+    else:
+        logger.error(f"Failed to publish relay control message to Redis for relay {relay.relay_id}")
+
+
 def update_relay_states(relays: Iterable[Relay] | None = None) -> list[RelayLog]:
     """Recompute and persist each relay's target state and mode, logging every transition.
 
@@ -464,20 +478,40 @@ def update_relay_states(relays: Iterable[Relay] | None = None) -> list[RelayLog]
 
     logs: list[RelayLog] = []
     for relay in relays:
-        state, mode = RelayTargetStateService(relay).get_target_state()
-        if relay.state == state and relay.mode == mode:
-            continue
+        relay_pk = relay.pk
+        relay_id = relay.relay_id
+        try:
+            with transaction.atomic():
+                locked = Relay.objects.select_for_update().filter(pk=relay_pk).first()
+                if locked is None:
+                    continue
 
-        before = RelayLogService.snapshot(relay)
-        previous_state = relay.state
-        relay.state = state
-        relay.mode = mode
-        relay.save(update_fields=["state", "mode", "updated_at"])
+                state, mode = RelayTargetStateService(locked).get_target_state()
+                if (
+                    state == RelayState.UNKNOWN
+                    and mode == RelayMode.UNKNOWN
+                    and locked.state in RelayState.active_values()
+                ):
+                    state = locked.state
+                    mode = locked.mode
 
-        if log := RelayLogService(relay).log_change(before):
-            logs.append(log)
+                previous_state, previous_mode = locked.state, locked.mode
+                if previous_state != state or previous_mode != mode:
+                    before = RelayLogService.snapshot(locked)
+                    locked.state = state
+                    locked.mode = mode
+                    locked.save(update_fields=["state", "mode", "updated_at"])
+                    if log := RelayLogService(locked).log_change(before):
+                        logs.append(log)
 
-        if previous_state != state and state in RelayState.active_values():
-            RedisBus.publish_relay_control(relay_id=relay.relay_id, state=state, mode=mode)
+            changed = previous_state != state or previous_mode != mode
+            pending = relay_id in _pending_relay_controls
+            if changed or pending:
+                if state in RelayState.active_values():
+                    _publish_relay_control(locked, state, mode)
+                else:
+                    _pending_relay_controls.discard(relay_id)
+        except Exception:
+            logger.exception(f"Failed to update relay {relay_id}")
 
     return logs

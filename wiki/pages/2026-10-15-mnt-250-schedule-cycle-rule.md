@@ -11,7 +11,7 @@ services: [relays-services, test_relays, AGENTS]
 branch: master
 tickets: [MNT-250]
 tags: [relays, midseason, schedule, pump, servo, spec-review, mode]
-related: [2026-10-11-midseason-pump-cadence-30min.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md, 2026-10-25-mnt-255-override-by-schedule.md, 2026-10-26-relay-target-state-antifreeze-review.md]
+related: [2026-10-11-midseason-pump-cadence-30min.md, 2026-09-19-mnt-215-midseason-mode.md, 2026-09-23-relay-mode-compute-on-read.md, 2026-09-22-mnt-217-relay-schedule-component.md, 2026-10-22-mnt-253-midseason-humidity-wind-research.md, 2026-10-25-mnt-255-override-by-schedule.md, 2026-10-26-relay-target-state-antifreeze-review.md, 2026-12-15-relays-page-live-iteration.md]
 ---
 
 # MNT-250 spec review — schedule cycle rule
@@ -41,8 +41,9 @@ ticket became an **additive rule in the schedule branch only** — a 30-minute-e
 > `is_cycle_window()` was shortened to `hour % 2 == 0 and minute < 20` — a half-open
 > `[H:00, H:20)` window, e.g. 00:00–00:20, so both schedule `CYCLE` and midseason end at `:20`, not
 > `:30`. Tests now pin minute 19 inside and 30 outside. The 30-minute windows and `FALLBACK`
-> references throughout this page are kept as the historical record; see the 2026-12-15 relays
-> live-iteration page (`2026-12-15-relays-page-live-iteration.md`) for the current behaviour.
+> references throughout this page are kept as the historical record; see the
+> [Relays page live iteration: aligned window, filters, squares, servo colors, linked ordering](/pages/2026-12-15-relays-page-live-iteration.md)
+> page for the current behaviour.
 
 ## Net effect
 

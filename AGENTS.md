@@ -290,11 +290,13 @@ def schedule_update_weather():
   `RelayLog` row via `RelayLogService.log_change()` (`odin/api/v1/relays/views.py:56-86`,
   `odin/apps/relays/services.py:110`); servos link to their pump via the nullable
   `related_relay` self-FK.
-- `update_relay_states()` (`odin/apps/relays/services.py:448`) reconciles active relays every minute
-  from the scheduler (`update_relays`): it persists the computed `(state, mode)`, logs transitions,
-  and publishes `RedisBus.publish_relay_control` when the state changes to `ON`/`OFF`. Clock-driven
-  edges (`CYCLE` windows, schedules) thus reach `RelayLog` even when the physical relay does not
-  change.
+- `update_relay_states()` (`odin/apps/relays/services.py:462`) reconciles active relays every minute
+  from the scheduler (`update_relays`): it locks and re-reads each row, persists the computed
+  `(state, mode)` with its `RelayLog` row in one transaction, isolates per-relay failures, and
+  publishes `RedisBus.publish_relay_control` when the state or mode changes for an `ON`/`OFF`
+  target, retrying failed deliveries on later ticks. Clock-driven edges (`CYCLE` windows, schedules)
+  thus reach `RelayLog` even when the physical relay does not change; a known valve state is kept
+  when the target is `(UNKNOWN, UNKNOWN)`.
 - Antifreeze fail-safe: `RelayTargetStateService.get_target_state()` answers `ANTIFREEZE` **first**,
   but only for missing/unusable weather or `outside_temp < -8` — pump `(ON, ANTIFREEZE)`, servo
   `(OFF, ANTIFREEZE)`. It outranks `force_state` and the override schedule, so a pump cannot be

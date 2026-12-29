@@ -1,7 +1,7 @@
 ---
 title: 'MNT-349: Relays swithes breakdown'
 date: '2026-12-14'
-generated: {by: demetra, at: '2026-12-29T00:00:00Z'}
+generated: {by: 'process:demetra', at: '2026-12-29T00:00:00Z'}
 description: Implemented a relay switch breakdown feature showing ON/OFF state history in 5-minute intervals over 24 hours, with backend aggregation from RelayLog, a new API endpoint, and frontend grid visualization grouped by relay type (PUMP/SERVO/VALVE), as part of MNT-349.
 type: implementation
 status: stable
