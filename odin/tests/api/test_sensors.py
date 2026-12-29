@@ -52,7 +52,7 @@ class TestSensorsAPI:
         assert sensor.context["target_temp"] == "25.5"
 
     @pytest.mark.parametrize("target_temp", ["not-a-number", "NaN", "Infinity"])
-    def test_sensors__update_rejects_invalid_target_temp(self, target_temp):
+    def test_sensors__update_rejects_invalid_target_temp(self, target_temp: str) -> None:
         sensor: Sensor = SensorFactory(context={"target_temp": "20.0"})  # noqa
         url = reverse("api:v1:sensors:update", args=(sensor.sensor_id,))
 

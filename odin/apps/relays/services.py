@@ -31,7 +31,6 @@ TIME_PATTERN = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 TIME_ERROR = "Time must be in HH:MM format"
 
 logger = logging.getLogger(__name__)
-_pending_relay_controls: set[str] = set()
 
 
 def _time_to_minutes(value: str) -> int:
@@ -374,8 +373,8 @@ class RelayTargetStateService:
 
         # Default target state from schedule
         if period := self.get_current_period_from_schedule():
-            if "target_state" in period:
-                return period["target_state"], RelayMode.BASIC
+            if (target_state := period.get("target_state")) in RelayState.active_values():
+                return RelayState(target_state), RelayMode.BASIC
 
         return RelayState.ON, RelayMode.BASIC
 
@@ -451,10 +450,11 @@ class RelayTargetStateService:
 
 
 def _publish_relay_control(relay: Relay, state: RelayState, mode: RelayMode | None) -> None:
-    """Publish a relay control message, keeping it pending for retry when Redis rejects it."""
-    _pending_relay_controls.add(relay.relay_id)
+    """Publish a relay control message and clear the persisted pending marker on success."""
     if RedisBus.publish_relay_control(relay_id=relay.relay_id, state=state, mode=mode):
-        _pending_relay_controls.discard(relay.relay_id)
+        if relay.pending_control:
+            relay.pending_control = False
+            relay.save(update_fields=["pending_control", "updated_at"])
     else:
         logger.error(f"Failed to publish relay control message to Redis for relay {relay.relay_id}")
 
@@ -496,21 +496,25 @@ def update_relay_states(relays: Iterable[Relay] | None = None) -> list[RelayLog]
                     mode = locked.mode
 
                 previous_state, previous_mode = locked.state, locked.mode
-                if previous_state != state or previous_mode != mode:
+                changed = previous_state != state or previous_mode != mode
+                should_publish = state in RelayState.active_values()
+                pending_after = should_publish and (changed or locked.pending_control)
+                pending_changed = locked.pending_control != pending_after
+
+                if changed:
                     before = RelayLogService.snapshot(locked)
                     locked.state = state
                     locked.mode = mode
-                    locked.save(update_fields=["state", "mode", "updated_at"])
+                    locked.pending_control = pending_after
+                    locked.save(update_fields=["state", "mode", "pending_control", "updated_at"])
                     if log := RelayLogService(locked).log_change(before):
                         logs.append(log)
+                elif pending_changed:
+                    locked.pending_control = pending_after
+                    locked.save(update_fields=["pending_control", "updated_at"])
 
-            changed = previous_state != state or previous_mode != mode
-            pending = relay_id in _pending_relay_controls
-            if changed or pending:
-                if state in RelayState.active_values():
-                    _publish_relay_control(locked, state, mode)
-                else:
-                    _pending_relay_controls.discard(relay_id)
+            if pending_after:
+                _publish_relay_control(locked, state, mode)
         except Exception:
             logger.exception(f"Failed to update relay {relay_id}")
 

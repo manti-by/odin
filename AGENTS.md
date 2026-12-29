@@ -294,9 +294,12 @@ def schedule_update_weather():
   from the scheduler (`update_relays`): it locks and re-reads each row, persists the computed
   `(state, mode)` with its `RelayLog` row in one transaction, isolates per-relay failures, and
   publishes `RedisBus.publish_relay_control` when the state or mode changes for an `ON`/`OFF`
-  target, retrying failed deliveries on later ticks. Clock-driven edges (`CYCLE` windows, schedules)
-  thus reach `RelayLog` even when the physical relay does not change; a known valve state is kept
-  when the target is `(UNKNOWN, UNKNOWN)`.
+  target. A failed publish keeps the persisted `Relay.pending_control` marker set and is retried on
+  later ticks even after a scheduler restart; a pending pump `ON` does not count as `is_on` for its
+  servo guard. Clock-driven edges (`CYCLE` windows, schedules) thus reach `RelayLog` even when the
+  physical relay does not change; a known valve state is kept when the target is
+  `(UNKNOWN, UNKNOWN)`, and a regular pump schedule target outside `ON`/`OFF` falls back to the
+  default `(ON, BASIC)`.
 - Antifreeze fail-safe: `RelayTargetStateService.get_target_state()` answers `ANTIFREEZE` **first**,
   but only for missing/unusable weather or `outside_temp < -8` — pump `(ON, ANTIFREEZE)`, servo
   `(OFF, ANTIFREEZE)`. It outranks `force_state` and the override schedule, so a pump cannot be

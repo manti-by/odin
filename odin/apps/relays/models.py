@@ -82,6 +82,7 @@ class Relay(models.Model):
     force_state: models.CharField[RelayState] | None = models.CharField(
         choices=RelayState.active_choices(), null=True, blank=True, max_length=32, verbose_name=_("Force relay state")
     )
+    pending_control: models.BooleanField[bool] = models.BooleanField(default=False, verbose_name=_("Pending control"))
 
     related_relay: models.ForeignKey[Relay] | None = models.ForeignKey(
         "self",
@@ -107,7 +108,7 @@ class Relay(models.Model):
 
     @property
     def is_on(self) -> bool:
-        return self.state == RelayState.ON
+        return self.state == RelayState.ON and not self.pending_control
 
     @property
     def is_pump(self) -> bool:

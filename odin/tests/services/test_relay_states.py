@@ -1,27 +1,20 @@
 import logging
 from datetime import UTC, datetime
 from decimal import Decimal
-from unittest.mock import patch
+from typing import Any
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from django.utils import timezone
 
 from odin.apps.core import scheduler
-from odin.apps.relays import services
-from odin.apps.relays.models import RelayMode, RelayState, RelayType
+from odin.apps.relays.models import Relay, RelayMode, RelayState, RelayType
 from odin.apps.relays.services import update_relay_states
 from odin.tests.factories import RelayFactory, SensorFactory, SensorLogFactory, create_weather
 
 
-@pytest.fixture(autouse=True)
-def _clear_pending_relay_controls():
-    services._pending_relay_controls.clear()
-    yield
-    services._pending_relay_controls.clear()
-
-
-def _servo(sensor_temp: str = "27.0", **kwargs):
+def _servo(sensor_temp: str = "27.0", **kwargs: Any) -> Relay:
     relay = RelayFactory(type=RelayType.SERVO, force_state=None, **kwargs)
     sensor = SensorFactory(relay=relay)
     sensor.context = {"target_temp": "25.0", "hysteresis": "1.0"}
@@ -33,7 +26,7 @@ def _servo(sensor_temp: str = "27.0", **kwargs):
 @pytest.mark.django_db
 class TestUpdateRelayStates:
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__cycle_end_updates_state_mode_logs_and_publishes(self, mock_publish):
+    def test__cycle_end_updates_state_mode_logs_and_publishes(self, mock_publish: MagicMock) -> None:
         create_weather("0.0")
         relay = _servo(state=RelayState.OFF, mode=RelayMode.CYCLE)
         clock = datetime(2025, 1, 6, 10, 20, tzinfo=UTC)
@@ -53,7 +46,7 @@ class TestUpdateRelayStates:
         mock_publish.assert_called_once_with(relay_id=relay.relay_id, state=RelayState.ON, mode=RelayMode.BASIC)
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__cycle_end_with_unchanged_pump_state_still_updates_mode(self, mock_publish):
+    def test__cycle_end_with_unchanged_pump_state_still_updates_mode(self, mock_publish: MagicMock) -> None:
         """A pump whose schedule is ON stays ON but must stop reporting CYCLE after the window."""
         create_weather("0.0")
         relay = RelayFactory(
@@ -80,7 +73,7 @@ class TestUpdateRelayStates:
         mock_publish.assert_called_once_with(relay_id=relay.relay_id, state=RelayState.ON, mode=RelayMode.BASIC)
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__cycle_start_switches_servo_to_cycle(self, mock_publish):
+    def test__cycle_start_switches_servo_to_cycle(self, mock_publish: MagicMock) -> None:
         create_weather("0.0")
         relay = _servo(state=RelayState.ON, mode=RelayMode.BASIC)
         clock = datetime(2025, 1, 6, 10, 0, tzinfo=UTC)
@@ -95,7 +88,7 @@ class TestUpdateRelayStates:
         mock_publish.assert_called_once_with(relay_id=relay.relay_id, state=RelayState.OFF, mode=RelayMode.CYCLE)
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__no_change_writes_no_log_and_does_not_publish(self, mock_publish):
+    def test__no_change_writes_no_log_and_does_not_publish(self, mock_publish: MagicMock) -> None:
         create_weather("0.0")
         relay = _servo(state=RelayState.ON, mode=RelayMode.BASIC)
         clock = datetime(2025, 1, 6, 10, 30, tzinfo=UTC)
@@ -108,7 +101,7 @@ class TestUpdateRelayStates:
         mock_publish.assert_not_called()
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__preserves_known_valve_state_without_manual_target(self, mock_publish):
+    def test__preserves_known_valve_state_without_manual_target(self, mock_publish: MagicMock) -> None:
         relay = RelayFactory(
             type=RelayType.VALVE,
             state=RelayState.ON,
@@ -126,7 +119,9 @@ class TestUpdateRelayStates:
         mock_publish.assert_not_called()
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__isolates_failed_relay_and_updates_the_rest(self, mock_publish, caplog):
+    def test__isolates_failed_relay_and_updates_the_rest(
+        self, mock_publish: MagicMock, caplog: pytest.LogCaptureFixture
+    ) -> None:
         create_weather("0.0")
         bad = _servo(state=RelayState.OFF, mode=RelayMode.BASIC)
         bad_sensor = bad.sensor
@@ -151,7 +146,7 @@ class TestUpdateRelayStates:
         assert bad.relay_id in caplog.text
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__audit_failure_rolls_back_the_state_update(self, mock_publish):
+    def test__audit_failure_rolls_back_the_state_update(self, mock_publish: MagicMock) -> None:
         create_weather("0.0")
         relay = _servo(state=RelayState.OFF, mode=RelayMode.CYCLE)
         clock = datetime(2025, 1, 6, 10, 20, tzinfo=UTC)
@@ -173,7 +168,35 @@ class TestUpdateRelayStates:
         mock_publish.assert_not_called()
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__failed_control_message_is_retried_on_later_tick(self, mock_publish):
+    def test__failed_pump_publish_keeps_linked_servo_open(self, mock_publish: MagicMock) -> None:
+        mock_publish.return_value = False
+        create_weather("0.0")
+        pump = RelayFactory(
+            type=RelayType.PUMP,
+            state=RelayState.OFF,
+            mode=RelayMode.BASIC,
+            force_state=None,
+            context={"schedule": {"periods": [{"start_time": "00:00", "end_time": "23:59", "target_state": "ON"}]}},
+        )
+        servo = _servo(state=RelayState.OFF, mode=RelayMode.IGNORED, related_relay=pump)
+        clock = datetime(2025, 1, 6, 10, 30, tzinfo=UTC)
+
+        with patch("odin.apps.relays.services.timezone.localtime", return_value=clock):
+            logs = update_relay_states([pump, servo])
+
+        pump.refresh_from_db()
+        servo.refresh_from_db()
+        assert pump.state == RelayState.ON
+        assert pump.pending_control is True
+        assert pump.is_on is False
+        assert servo.state == RelayState.OFF
+        assert servo.mode == RelayMode.IGNORED
+        assert len(logs) == 1
+        assert logs[0].relay == pump
+        mock_publish.assert_called_once_with(relay_id=pump.relay_id, state=RelayState.ON, mode=RelayMode.BASIC)
+
+    @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
+    def test__failed_control_message_is_persisted_and_retried_on_later_tick(self, mock_publish: MagicMock) -> None:
         mock_publish.side_effect = [False, True]
         create_weather("0.0")
         relay = _servo(state=RelayState.OFF, mode=RelayMode.CYCLE)
@@ -181,7 +204,11 @@ class TestUpdateRelayStates:
 
         with patch("odin.apps.relays.services.timezone.localtime", return_value=clock):
             first_logs = update_relay_states([relay])
+            relay.refresh_from_db()
+            assert relay.pending_control is True
             second_logs = update_relay_states([relay])
+            relay.refresh_from_db()
+            assert relay.pending_control is False
             third_logs = update_relay_states([relay])
 
         assert len(first_logs) == 1
@@ -195,7 +222,7 @@ class TestUpdateRelayStates:
         }
 
     @patch("odin.apps.core.redis_bus.RedisBus.get_relay_latest_message")
-    def test__refresh_state_does_not_restore_stale_cached_mode(self, mock_get_message):
+    def test__refresh_state_does_not_restore_stale_cached_mode(self, mock_get_message: MagicMock) -> None:
         create_weather("0.0")
         relay = RelayFactory(type=RelayType.PUMP, state=RelayState.ON, mode=RelayMode.BASIC, force_state=None)
         mock_get_message.return_value = {"data": {"state": "ON", "mode": "CYCLE"}}
@@ -209,7 +236,7 @@ class TestUpdateRelayStates:
         assert relay.mode == RelayMode.BASIC
 
     @patch("odin.apps.relays.services.RedisBus.publish_relay_control")
-    def test__reconciles_active_relays_only_by_default(self, mock_publish):
+    def test__reconciles_active_relays_only_by_default(self, mock_publish: MagicMock) -> None:
         create_weather("0.0")
         active = RelayFactory(type=RelayType.PUMP, state=RelayState.ON, mode=RelayMode.CYCLE, force_state=None)
         inactive = RelayFactory(
@@ -228,7 +255,7 @@ class TestUpdateRelayStates:
 
 
 class TestScheduleUpdateRelays:
-    def test__calls_update_relay_states(self, monkeypatch):
+    def test__calls_update_relay_states(self, monkeypatch: pytest.MonkeyPatch) -> None:
         called = []
         monkeypatch.setattr("odin.apps.relays.services.update_relay_states", lambda: called.append(True))
 
@@ -236,7 +263,7 @@ class TestScheduleUpdateRelays:
 
         assert called == [True]
 
-    def test__swallows_errors(self, monkeypatch):
+    def test__swallows_errors(self, monkeypatch: pytest.MonkeyPatch) -> None:
         def fail():
             raise RuntimeError("db unavailable")
 

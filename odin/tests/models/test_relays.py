@@ -950,6 +950,15 @@ class TestRelaysScheduleCycle:
             assert state == RelayState.ON
             assert mode == RelayMode.BASIC
 
+    def test_relays__pump_outside_the_window_skips_an_invalid_schedule_target_state(self):
+        """A hand-edited target_state outside ON/OFF falls back to the default ON plus BASIC."""
+        relay = self._pump([{"start_time": "00:00", "end_time": "23:59", "target_state": "BROKEN"}])
+
+        with patch("odin.apps.relays.services.timezone.localtime", return_value=self._at(8, 45)):
+            state, mode = relay.get_target_state()
+            assert state == RelayState.ON
+            assert mode == RelayMode.BASIC
+
     def test_relays__servo_cycle_opens_the_circuit_below_target_temp(self):
         """The servo opens inside the window instead of regulating towards the target temp."""
         relay = self._servo([{"start_time": "00:00", "end_time": "23:59", "target_temp": 25.0}])
